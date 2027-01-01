@@ -295,18 +295,22 @@ body { font-family: 'Poppins', sans-serif; overflow: hidden; }
 .lp-form { width:100%; display:flex; flex-direction:column; gap:16px; }
 
 .field {
-  display:flex; align-items:center;
-  height:56px; border-radius:15px;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  border-radius: 15px;
   border: 1.5px solid rgba(255,212,0,.30);
   background: rgba(255, 255, 255, 0.10);
-  overflow:hidden; position:relative;
-  transition:border-color .28s, box-shadow .28s, background .28s;
+  /* removed overflow:hidden — it was clipping the icon on mobile */
+  position: relative;
+  transition: border-color .28s, box-shadow .28s, background .28s;
 }
 .field::before {
   content:'';
   position:absolute; top:0; left:10%; right:10%; height:1px;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
   pointer-events:none;
+  border-radius: 15px;
 }
 .field:focus-within {
   border-color: rgba(255,212,0,.80);
@@ -318,42 +322,66 @@ body { font-family: 'Poppins', sans-serif; overflow: hidden; }
 }
 
 .fi {
-  display:flex; align-items:center; justify-content:center;
-  width:52px; min-width:52px; height:100%;
-  font-size:1.05rem; flex-shrink:0;
-  color:rgba(157,78,255,.9);
-  transition:color .25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;   /* NEVER shrink below this */
+  max-width: 48px;   /* NEVER grow either */
+  flex-shrink: 0;    /* key fix — stops icon from collapsing */
+  flex-grow: 0;
+  height: 100%;
+  font-size: 1.05rem;
+  color: rgba(157,78,255,.9);
+  transition: color .25s;
 }
-.field:focus-within .fi { color:var(--gold); }
+.field:focus-within .fi { color: var(--gold); }
 
 .finput {
-  flex:1; height:100%;
-  background:transparent; border:none; outline:none;
-  color:#fff; caret-color:var(--gold);
-  font-family:'Poppins',sans-serif;
-  font-size:.9rem; font-weight:400;
-  padding:0; letter-spacing:.2px;
+  flex: 1;
+  min-width: 0;      /* key fix — allows input to shrink inside flex */
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  caret-color: var(--gold);
+  font-family: 'Poppins', sans-serif;
+  font-size: .9rem;
+  font-weight: 400;
+  padding: 0 8px 0 0;
+  letter-spacing: .2px;
 }
 .finput::placeholder {
   color: rgba(200, 180, 255, 0.70);
-  font-weight:400; font-size:.85rem;
+  font-weight: 400;
+  font-size: .85rem;
 }
 
 .fcheck {
-  font-size:.9rem; color:#4ade80;
-  padding-right:15px; flex-shrink:0;
-  animation:checkPop .32s cubic-bezier(.34,1.56,.64,1);
+  font-size: .9rem;
+  color: #4ade80;
+  padding-right: 12px;
+  flex-shrink: 0;    /* never collapse */
+  animation: checkPop .32s cubic-bezier(.34,1.56,.64,1);
 }
 @keyframes checkPop { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
 
 .feye {
-  background:none; border:none; outline:none; cursor:pointer;
-  height:100%; padding:0 15px; flex-shrink:0;
-  display:flex; align-items:center;
-  color:rgba(157,78,255,.44); font-size:.92rem;
-  transition:color .2s;
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  height: 100%;
+  padding: 0 14px;
+  flex-shrink: 0;    /* never collapse */
+  display: flex;
+  align-items: center;
+  color: rgba(157,78,255,.55);
+  font-size: .92rem;
+  transition: color .2s;
 }
-.feye:hover { color:var(--gold); }
+.feye:hover { color: var(--gold); }
 
 /* ── button ── */
 .lbtn {
