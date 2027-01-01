@@ -270,7 +270,20 @@ export default function Users() {
     } catch (err) { toast.error(err.message || 'Status update failed') }
   }
 
-  const toggleExpand = (id) => setExpandedRow(prev => prev === id ? null : id)
+  const toggleExpand = (id) => {
+    // if all expanded, clicking one closes only that one by switching to individual mode
+    if (expandedRow === '__all__') {
+      setExpandedRow(null)
+    } else {
+      setExpandedRow(prev => prev === id ? null : id)
+    }
+  }
+
+  /* when Load Balance clicked — expand all rows */
+  const handleLoadBalance = () => {
+    setBalLoaded(true)
+    setExpandedRow('__all__')
+  }
 
   return (
     <AdminLayout admin={admin}>
@@ -396,7 +409,7 @@ export default function Users() {
                 </div>
               </div>
             ) : (
-              <button className="up-loadbal-btn" onClick={()=>setBalLoaded(true)}>
+              <button className="up-loadbal-btn" onClick={handleLoadBalance}>
                 Load Balance
               </button>
             )}
@@ -435,7 +448,7 @@ export default function Users() {
                     </tr>
                   ) : filtered.map(u => (
                     <Fragment key={u._id}>
-                      <tr className={`up-tr ${expandedRow===u._id?'up-tr--exp':''}`}>
+                      <tr className={`up-tr ${(expandedRow===u._id || expandedRow==='__all__')?'up-tr--exp':''}`}>
 
                         {/* Username — with expand ⓘ button (always visible, triggers detail box) */}
                         <td className="up-td-user">
@@ -447,7 +460,7 @@ export default function Users() {
                             title="Details"
                             onClick={e => { e.stopPropagation(); toggleExpand(u._id) }}
                           >
-                            <i className={`bi ${expandedRow===u._id ? 'bi-chevron-up' : 'bi-info-circle-fill'}`}/>
+                            <i className={`bi ${(expandedRow===u._id || expandedRow==='__all__') ? 'bi-chevron-up' : 'bi-info-circle-fill'}`}/>
                           </button>
                         </td>
 
@@ -484,8 +497,8 @@ export default function Users() {
                         </td>
                       </tr>
 
-                      {/* ── EXPAND BOX — shows on ⓘ click (all screen sizes) ── */}
-                      {expandedRow === u._id && (
+                      {/* ── EXPAND BOX — shows on ⓘ click OR after Load Balance ── */}
+                      {(expandedRow === u._id || expandedRow === '__all__') && (
                         <tr className="up-tr-expand">
                           <td colSpan={9}>
                             <div className="up-expand-box">
