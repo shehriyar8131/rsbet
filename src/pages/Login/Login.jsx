@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import bgImg from '../../assets/bg.png'
 import './Login.css'
 
-/* ── Particles canvas ── */
+/* ── Particles ── */
 function Particles() {
   const canvas = useRef(null)
   useEffect(() => {
@@ -51,18 +51,13 @@ function Loader() {
   return (
     <div className="ld">
       <Particles />
-      <div className="ld-orb ld-orb1" />
-      <div className="ld-orb ld-orb2" />
+      <div className="ld-orb ld-orb1" /><div className="ld-orb ld-orb2" />
       <div className="ld-box">
         <div className="ld-rings">
           <div className="ld-r1" /><div className="ld-r2" /><div className="ld-r3" />
           <img src="/favico.png" className="ld-logo" alt="" />
         </div>
-        <p className="ld-brand">
-          <span className="lb-rs">Rs</span>
-          <span className="lb-bet">Bet</span>
-          <span className="lb-exch">Exch</span>
-        </p>
+        <p className="ld-brand"><span className="lb-rs">Rs</span><span className="lb-bet">Bet</span><span className="lb-exch">Exch</span></p>
         <p className="ld-slogan">Pakistan's No.1 Betting Exchange</p>
         <div className="ld-track"><div className="ld-fill" /></div>
         <p className="ld-txt">Loading<span className="ld-d"><b>.</b><b>.</b><b>.</b></span></p>
@@ -75,6 +70,7 @@ function Loader() {
 export default function Login() {
   const navigate              = useNavigate()
   const [loading, setLoading] = useState(true)
+  const [isAdmin, setIsAdmin] = useState(false)   // toggle user/admin
   const [showPass, setShowPass] = useState(false)
   const [user, setUser]       = useState('')
   const [pass, setPass]       = useState('')
@@ -85,23 +81,49 @@ export default function Login() {
     return () => clearTimeout(t)
   }, [])
 
+  // reset fields on tab switch
+  const switchTab = (admin) => {
+    setIsAdmin(admin)
+    setUser(''); setPass(''); setShowPass(false)
+  }
+
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
 
-    await new Promise(r => setTimeout(r, 1400))
-
-    toast.custom((t) => (
-      <div className={`cs-toast ${t.visible ? 'cs-in' : 'cs-out'}`}>
-        <div className="cs-icon"><i className="bi bi-clock-history" /></div>
-        <div className="cs-body">
-          <p className="cs-title">Coming Soon!</p>
-          <p className="cs-msg">We're working on something amazing. Stay tuned!</p>
+    if (isAdmin) {
+      // ── Admin login ──
+      try {
+        const res  = await fetch('/api/auth/login', {
+          method:      'POST',
+          headers:     { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body:        JSON.stringify({ username: user, password: pass }),
+        })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.message || 'Invalid credentials')
+        localStorage.setItem('adminToken', data.token)
+        toast.success(`Welcome back, ${data.admin.username}!`)
+        navigate('/admin/dashboard')
+      } catch (err) {
+        toast.error(err.message)
+      } finally {
+        setBusy(false)
+      }
+    } else {
+      // ── User login — Coming Soon ──
+      await new Promise(r => setTimeout(r, 1400))
+      toast.custom((t) => (
+        <div className={`cs-toast ${t.visible ? 'cs-in' : 'cs-out'}`}>
+          <div className="cs-icon"><i className="bi bi-clock-history" /></div>
+          <div className="cs-body">
+            <p className="cs-title">Coming Soon!</p>
+            <p className="cs-msg">We're working on something amazing. Stay tuned!</p>
+          </div>
         </div>
-      </div>
-    ), { duration: 4000 })
-
-    setBusy(false)
+      ), { duration: 4000 })
+      setBusy(false)
+    }
   }
 
   if (loading) return <Loader />
@@ -110,9 +132,7 @@ export default function Login() {
     <div className="lp" style={{ backgroundImage: `url(${bgImg})` }}>
       <div className="lp-ov" />
       <Particles />
-      <div className="lp-orb lp-orb-a" />
-      <div className="lp-orb lp-orb-b" />
-      <div className="lp-orb lp-orb-c" />
+      <div className="lp-orb lp-orb-a" /><div className="lp-orb lp-orb-b" /><div className="lp-orb lp-orb-c" />
 
       <div className="card">
         <i className="brk tl" /><i className="brk tr" />
@@ -129,22 +149,40 @@ export default function Login() {
 
         {/* brand */}
         <h1 className="brand">
-          <span className="br-rs">Rs</span>
-          <span className="br-bet">Bet</span>
-          <span className="br-exch">Exch</span>
+          <span className="br-rs">Rs</span><span className="br-bet">Bet</span><span className="br-exch">Exch</span>
         </h1>
         <p className="brand-sub">✦ Pakistan's No.1 Betting Exchange ✦</p>
+
+        {/* ── Tab toggle ── */}
+        <div className="tab-row">
+          <button
+            type="button"
+            className={`tab-btn ${!isAdmin ? 'tab-active' : ''}`}
+            onClick={() => switchTab(false)}
+          >
+            <i className="bi bi-person-fill" /> User Login
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${isAdmin ? 'tab-active' : ''}`}
+            onClick={() => switchTab(true)}
+          >
+            <i className="bi bi-shield-lock-fill" /> Admin
+          </button>
+        </div>
+
         <div className="div-line" />
 
         {/* form */}
         <form onSubmit={submit} autoComplete="off" className="lp-form">
-
           <div className="field">
-            <span className="fi"><i className="bi bi-person-fill" /></span>
+            <span className="fi">
+              <i className={`bi ${isAdmin ? 'bi-shield-fill' : 'bi-person-fill'}`} />
+            </span>
             <input
               className="finput"
               type="text"
-              placeholder="Username"
+              placeholder={isAdmin ? 'Admin Username' : 'Username'}
               value={user}
               onChange={e => setUser(e.target.value)}
               required
@@ -167,17 +205,18 @@ export default function Login() {
             </button>
           </div>
 
-          <button type="submit" className="lbtn" disabled={busy}>
+          <button type="submit" className={`lbtn ${isAdmin ? 'lbtn-admin' : ''}`} disabled={busy}>
             <span className="lbtn-glow" />
             <span className="lbtn-shine" />
             <span className="lbtn-label">
               {busy
                 ? <><span className="lspinner" />Signing In…</>
-                : <><i className="bi bi-box-arrow-in-right" />&nbsp;LOGIN NOW</>
+                : isAdmin
+                  ? <><i className="bi bi-shield-lock-fill" />&nbsp;ADMIN LOGIN</>
+                  : <><i className="bi bi-box-arrow-in-right" />&nbsp;LOGIN NOW</>
               }
             </span>
           </button>
-
         </form>
 
         <div className="card-bar-bot" />

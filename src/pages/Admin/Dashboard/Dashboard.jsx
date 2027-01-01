@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate }         from 'react-router-dom'
 import toast                   from 'react-hot-toast'
-import ChangePassword          from '../../components/ChangePassword/ChangePassword'
+import ChangePassword from './ChangePassword'
 import './Dashboard.css'
 
 export default function Dashboard() {

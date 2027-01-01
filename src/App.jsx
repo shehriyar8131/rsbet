@@ -1,9 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import Login      from './pages/Login/Login'
-import NotFound   from './pages/NotFound/NotFound'
-import AdminLogin from './pages/Admin/AdminLogin/AdminLogin'
-import Dashboard  from './pages/Admin/Dashboard/Dashboard'
+import Login     from './pages/Login/Login'
+import Dashboard from './pages/Admin/Dashboard/Dashboard'
+import NotFound  from './pages/NotFound/NotFound'
 
 export default function App() {
   return (
@@ -15,15 +14,15 @@ export default function App() {
       />
 
       <Routes>
-        {/* ── User Routes ── */}
-        <Route path="/"           element={<Navigate to="/User/Login" replace />} />
-        <Route path="/User/Login" element={<Login />} />
-        <Route path="/login"      element={<Navigate to="/User/Login" replace />} />
-        <Route path="/user/login" element={<Navigate to="/User/Login" replace />} />
+        {/* ── Login — user + admin both here ── */}
+        <Route path="/"            element={<Navigate to="/User/Login" replace />} />
+        <Route path="/User/Login"  element={<Login />} />
+        <Route path="/login"       element={<Navigate to="/User/Login" replace />} />
+        <Route path="/user/login"  element={<Navigate to="/User/Login" replace />} />
+        <Route path="/admin/login" element={<Navigate to="/User/Login" replace />} />
+        <Route path="/admin"       element={<Navigate to="/User/Login" replace />} />
 
-        {/* ── Admin Routes ── */}
-        <Route path="/admin"           element={<Navigate to="/admin/login" replace />} />
-        <Route path="/admin/login"     element={<AdminLogin />} />
+        {/* ── Admin Dashboard ── */}
         <Route path="/admin/dashboard" element={<Dashboard />} />
 
         {/* ── 404 ── */}
