@@ -4,7 +4,23 @@ import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
 import './CreateUser.css'
 
-/* generate random password */
+/* ─────────────────────────────────────────────────────
+   Full hierarchy — same order as backend
+───────────────────────────────────────────────────── */
+const ALL_TYPES = [
+  { val:'sub-owner',     label:'Sub-Owner'     },
+  { val:'super-company', label:'Super Company' },
+  { val:'company',       label:'Company'       },
+  { val:'super-admin',   label:'Super Admin'   },
+  { val:'admin',         label:'Admin'         },
+  { val:'super-partner', label:'Super Partner' },
+  { val:'partner',       label:'Partner'       },
+  { val:'sub-partner',   label:'Sub-Partner'   },
+  { val:'super-master',  label:'Super Master'  },
+  { val:'master',        label:'Master'        },
+  { val:'agent',         label:'Agent'         },
+  { val:'bettor',        label:'Bettor'        },
+]
 const genPass = () => {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$'
   return Array.from({ length: 10 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
@@ -141,15 +157,12 @@ export default function CreateUser() {
               </div>
             </div>
 
-            {/* TYPE — radio buttons like screenshot */}
+            {/* TYPE — radio buttons */}
             <div className="cu-row-item">
               <label className="cu-lbl">Type</label>
               <div className="cu-field-wrap">
                 <div className="cu-radio-group">
-                  {[
-                    { val: 'sub-owner', label: 'Sub-Owner' },
-                    { val: 'bettor',    label: 'Bettor'    },
-                  ].map(opt => (
+                  {ALL_TYPES.map(opt => (
                     <label key={opt.val} className={`cu-radio ${form.type === opt.val ? 'cu-radio--on' : ''}`}>
                       <span className={`cu-radio-dot ${form.type === opt.val ? 'cu-radio-dot--on' : ''}`} />
                       <input

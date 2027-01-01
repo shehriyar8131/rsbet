@@ -1,12 +1,32 @@
 const User = require('../models/User')
+const { ALLOWED_CHILDREN } = require('../models/User')
 
 /* ── POST /api/users  — create user ── */
 const createUser = async (req, res) => {
   try {
-    const { username, password, type, isActive, bettingAllowed, phone, reference, note, cash, credit } = req.body
+    const {
+      username, password, type,
+      isActive, bettingAllowed,
+      phone, reference, note,
+      cash, credit, share,
+    } = req.body
 
     if (!username || !password) {
       return res.status(400).json({ success: false, message: 'Username and password required' })
+    }
+
+    /* ── hierarchy check ──
+       req.admin is set by protect middleware (owner / top-level admin).
+       For now all top-level admins act as 'owner'.
+       Later when sub-users create users, req.user will carry their type.         */
+    const creatorType  = req.admin?.role === 'owner' ? 'owner' : 'owner' // extend later
+    const allowedTypes = ALLOWED_CHILDREN[creatorType] || []
+
+    if (type && !allowedTypes.includes(type)) {
+      return res.status(400).json({
+        success : false,
+        message : `As "${creatorType}" you can only create: ${allowedTypes.join(', ')}`,
+      })
     }
 
     const exists = await User.findOne({ username: username.toLowerCase() })
@@ -15,27 +35,33 @@ const createUser = async (req, res) => {
     }
 
     const user = await User.create({
-      username, password, type, isActive, bettingAllowed,
+      username, password,
+      type           : type || 'bettor',
+      isActive       : isActive !== undefined ? isActive : true,
+      bettingAllowed : bettingAllowed !== undefined ? bettingAllowed : true,
       phone, reference, note,
-      cash: cash || 0, credit: credit || 0,
-      createdBy: req.admin._id,
+      cash           : cash   || 0,
+      credit         : credit || 0,
+      share          : share  || 0,
+      createdByAdmin : req.admin._id,
     })
 
     res.status(201).json({
       success: true,
       user: {
-        _id:            user._id,
-        username:       user.username,
-        type:           user.type,
-        isActive:       user.isActive,
-        bettingAllowed: user.bettingAllowed,
-        cash:           user.cash,
-        credit:         user.credit,
-        exposure:       user.exposure,
-        phone:          user.phone,
-        reference:      user.reference,
-        createdAt:      user.createdAt,
-        lastLogin:      user.lastLogin,
+        _id            : user._id,
+        username       : user.username,
+        type           : user.type,
+        isActive       : user.isActive,
+        bettingAllowed : user.bettingAllowed,
+        cash           : user.cash,
+        credit         : user.credit,
+        share          : user.share,
+        exposure       : user.exposure,
+        phone          : user.phone,
+        reference      : user.reference,
+        createdAt      : user.createdAt,
+        lastLogin      : user.lastLogin,
       },
     })
   } catch (err) {

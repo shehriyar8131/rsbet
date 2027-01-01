@@ -6,6 +6,21 @@ import './Users.css'
 
 const fmt = (n) => Number(n || 0).toLocaleString()
 
+const ALL_TYPES = [
+  { val:'sub-owner',     label:'Sub-Owner'     },
+  { val:'super-company', label:'Super Company' },
+  { val:'company',       label:'Company'       },
+  { val:'super-admin',   label:'Super Admin'   },
+  { val:'admin',         label:'Admin'         },
+  { val:'super-partner', label:'Super Partner' },
+  { val:'partner',       label:'Partner'       },
+  { val:'sub-partner',   label:'Sub-Partner'   },
+  { val:'super-master',  label:'Super Master'  },
+  { val:'master',        label:'Master'        },
+  { val:'agent',         label:'Agent'         },
+  { val:'bettor',        label:'Bettor'        },
+]
+
 const REPORT_TYPES = [
   'Book Detail','Book Detail 2','Daily PL','Daily Report',
   'Final Sheet','Accounts','Commission Report',
@@ -65,10 +80,9 @@ function EditModal({ user, token, onClose, onSaved }) {
               <div className="up-mf-field">
                 <i className="bi bi-shield-fill" />
                 <select value={form.type} onChange={e => set('type', e.target.value)}>
-                  <option value="bettor">Bettor</option>
-                  <option value="agent">Agent</option>
-                  <option value="subadmin">Subadmin</option>
-                  <option value="sub-owner">Sub Owner</option>
+                  {ALL_TYPES.map(t => (
+                    <option key={t.val} value={t.val}>{t.label}</option>
+                  ))}
                 </select>
               </div>
             </div>
