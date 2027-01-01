@@ -1,39 +1,47 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
 import './Users.css'
 
 const fmt = (n) => Number(n || 0).toLocaleString()
 
-const MOCK_USERS = [
-  { _id:'1',  username:'AdminAi',    type:'Admin',  credit:80000, balance:28118, pl:24383,  share:95, exposure:0, availBal:28118, status:'active'   },
-  { _id:'2',  username:'Ali94',      type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'3',  username:'Asif92',     type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'4',  username:'Demouser',   type:'Bettor', credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'inactive' },
-  { _id:'5',  username:'Khanzada',   type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'6',  username:'Ra.book95',  type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'7',  username:'Sounyar247', type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'8',  username:'Umrani',     type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'9',  username:'Adeel91',    type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'10', username:'Arshad',     type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'11', username:'Asad93a',    type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-  { _id:'12', username:'Bookdxb87',  type:'Admin',  credit:0,     balance:0,     pl:0,      share:0,  exposure:0, availBal:0,     status:'active'   },
-]
-
 const REPORT_TYPES = [
-  'Book Detail','Book Detail 2','Daily PL','Daily Report','Final Sheet','Accounts','Commission Report',
+  'Book Detail','Book Detail 2','Daily PL','Daily Report',
+  'Final Sheet','Accounts','Commission Report',
 ]
 
-/* ── Edit Modal ── */
-function EditModal({ user, onClose, onSave }) {
+/* ─────────────────────────────────────
+   EDIT MODAL
+───────────────────────────────────── */
+function EditModal({ user, token, onClose, onSaved }) {
   const [form, setForm] = useState({
     username : user.username || '',
-    type     : user.type     || 'Admin',
+    type     : user.type     || 'bettor',
     credit   : user.credit   || 0,
     share    : user.share    || 0,
-    status   : user.status   || 'active',
+    status   : user.isActive ? 'active' : 'inactive',
   })
+  const [saving, setSaving] = useState(false)
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
+
+  const save = async () => {
+    setSaving(true)
+    try {
+      const res  = await fetch(`/api/users/${user._id}`, {
+        method  : 'PUT',
+        headers : { 'Content-Type':'application/json', Authorization:`Bearer ${token}` },
+        credentials: 'include',
+        body    : JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message)
+      toast.success('User updated')
+      onSaved(data.user)
+    } catch (err) {
+      toast.error(err.message || 'Update failed')
+    } finally { setSaving(false) }
+  }
 
   return (
     <div className="up-modal-ov" onClick={onClose}>
@@ -57,9 +65,10 @@ function EditModal({ user, onClose, onSave }) {
               <div className="up-mf-field">
                 <i className="bi bi-shield-fill" />
                 <select value={form.type} onChange={e => set('type', e.target.value)}>
-                  <option>Admin</option>
-                  <option>Bettor</option>
-                  <option>Agent</option>
+                  <option value="bettor">Bettor</option>
+                  <option value="agent">Agent</option>
+                  <option value="subadmin">Subadmin</option>
+                  <option value="sub-owner">Sub Owner</option>
                 </select>
               </div>
             </div>
@@ -93,9 +102,12 @@ function EditModal({ user, onClose, onSave }) {
         </div>
         <div className="up-modal-botbar" />
         <div className="up-modal-actions">
-          <button className="up-modal-cancel" onClick={onClose}>Cancel</button>
-          <button className="up-modal-save" onClick={() => onSave(form)}>
-            <i className="bi bi-check-lg" /> Save Changes
+          <button className="up-modal-cancel" onClick={onClose} disabled={saving}>Cancel</button>
+          <button className="up-modal-save" onClick={save} disabled={saving}>
+            {saving
+              ? <><div className="up-modal-spin"/> Saving…</>
+              : <><i className="bi bi-check-lg" /> Save Changes</>
+            }
           </button>
         </div>
       </div>
@@ -103,8 +115,29 @@ function EditModal({ user, onClose, onSave }) {
   )
 }
 
-/* ── Delete Confirm Modal ── */
-function DeleteModal({ user, onClose, onConfirm }) {
+/* ─────────────────────────────────────
+   DELETE MODAL
+───────────────────────────────────── */
+function DeleteModal({ user, token, onClose, onDeleted }) {
+  const [deleting, setDeleting] = useState(false)
+
+  const confirm = async () => {
+    setDeleting(true)
+    try {
+      const res  = await fetch(`/api/users/${user._id}`, {
+        method     : 'DELETE',
+        headers    : { Authorization:`Bearer ${token}` },
+        credentials: 'include',
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message)
+      toast.success(`${user.username} deleted`)
+      onDeleted(user._id)
+    } catch (err) {
+      toast.error(err.message || 'Delete failed')
+    } finally { setDeleting(false) }
+  }
+
   return (
     <div className="up-modal-ov" onClick={onClose}>
       <div className="up-modal-box up-modal-box--sm" onClick={e => e.stopPropagation()}>
@@ -115,13 +148,16 @@ function DeleteModal({ user, onClose, onConfirm }) {
         </div>
         <p className="up-del-msg">
           Are you sure you want to delete <strong>{user.username}</strong>?
-          This action cannot be undone.
+          This cannot be undone.
         </p>
         <div className="up-modal-botbar" />
         <div className="up-modal-actions">
-          <button className="up-modal-cancel" onClick={onClose}>Cancel</button>
-          <button className="up-modal-save up-modal-save--red" onClick={() => onConfirm(user._id)}>
-            <i className="bi bi-trash3-fill" /> Delete
+          <button className="up-modal-cancel" onClick={onClose} disabled={deleting}>Cancel</button>
+          <button className="up-modal-save up-modal-save--red" onClick={confirm} disabled={deleting}>
+            {deleting
+              ? <><div className="up-modal-spin up-modal-spin--w"/> Deleting…</>
+              : <><i className="bi bi-trash3-fill" /> Delete</>
+            }
           </button>
         </div>
       </div>
@@ -129,6 +165,9 @@ function DeleteModal({ user, onClose, onConfirm }) {
   )
 }
 
+/* ─────────────────────────────────────
+   MAIN PAGE
+───────────────────────────────────── */
 export default function Users() {
   const navigate = useNavigate()
   const token    = localStorage.getItem('adminToken')
@@ -141,6 +180,7 @@ export default function Users() {
   const [search,       setSearch]       = useState('')
   const [reportTab,    setReportTab]    = useState('Accounts')
   const [activeFilter, setActiveFilter] = useState('all')
+  const [expandedRow,  setExpandedRow]  = useState(null) // _id of expanded row on mobile
   const [editUser,     setEditUser]     = useState(null)
   const [deleteUser,   setDeleteUser]   = useState(null)
 
@@ -151,34 +191,46 @@ export default function Users() {
 
   const fetchMe = async () => {
     try {
-      const res  = await fetch('/api/auth/me', { headers:{ Authorization:`Bearer ${token}` }, credentials:'include' })
+      const res  = await fetch('/api/auth/me', {
+        headers:{ Authorization:`Bearer ${token}` }, credentials:'include',
+      })
       const data = await res.json()
       if (!res.ok) throw new Error(data.message)
       setAdmin(data.admin)
       fetchUsers()
-    } catch {
-      setAdmin({ username:'Iqbakpkr', role:'Super Admin', balance:0, exposure:-1892 })
-      setUsers(MOCK_USERS)
-      setLoading(false)
-    }
+    } catch { navigate('/User/Login') }
   }
 
   const fetchUsers = async () => {
     try {
-      const res  = await fetch('/api/users', { headers:{ Authorization:`Bearer ${token}` }, credentials:'include' })
+      const res  = await fetch('/api/users', {
+        headers:{ Authorization:`Bearer ${token}` }, credentials:'include',
+      })
       const data = await res.json()
-      setUsers(res.ok ? (data.users || MOCK_USERS) : MOCK_USERS)
-    } catch { setUsers(MOCK_USERS) }
+      if (res.ok) setUsers(data.users || [])
+    } catch { toast.error('Failed to load users') }
     finally  { setLoading(false) }
   }
+
+  /* field normaliser — API returns isActive, map to status */
+  const norm = (u) => ({
+    ...u,
+    status   : u.isActive ? 'active' : 'inactive',
+    balance  : u.cash   || 0,
+    pl       : u.pl     || 0,
+    share    : u.share  || 0,
+    availBal : (u.cash || 0) - (u.exposure || 0),
+  })
+
+  const list = users.map(norm)
 
   const applySearch = () => setSearch(srchInput.trim())
   const handleKey   = e => { if (e.key === 'Enter') applySearch() }
 
-  const filtered = users.filter(u => {
+  const filtered = list.filter(u => {
     const ms = u.username?.toLowerCase().includes(search.toLowerCase())
-    const mf = activeFilter === 'active' ? u.status === 'active'
-             : activeFilter === 'inactive' ? u.status !== 'active' : true
+    const mf = activeFilter === 'active'   ? u.isActive === true
+             : activeFilter === 'inactive' ? u.isActive === false : true
     return ms && mf
   })
 
@@ -189,24 +241,36 @@ export default function Users() {
   const sumExp    = filtered.reduce((s,u) => s + Number(u.exposure||0), 0)
   const sumAvail  = filtered.reduce((s,u) => s + Number(u.availBal||0), 0)
 
-  const creditRemaining = users.reduce((s,u) => s + Number(u.credit  ||0), 0)
-  const totalCash       = users.reduce((s,u) => s + Number(u.balance ||0), 0)
-  const plDownline      = users.reduce((s,u) => s + Number(u.pl      ||0), 0)
+  const creditRemaining = list.reduce((s,u) => s + Number(u.credit  ||0), 0)
+  const totalCash       = list.reduce((s,u) => s + Number(u.balance ||0), 0)
+  const plDownline      = list.reduce((s,u) => s + Number(u.pl      ||0), 0)
 
   /* handlers */
-  const handleSaveEdit = (form) => {
-    setUsers(prev => prev.map(u => u._id === editUser._id ? { ...u, ...form } : u))
+  const handleSaved = (updated) => {
+    setUsers(prev => prev.map(u => u._id === updated._id ? updated : u))
     setEditUser(null)
   }
-  const handleDelete = (id) => {
+  const handleDeleted = (id) => {
     setUsers(prev => prev.filter(u => u._id !== id))
     setDeleteUser(null)
   }
-  const toggleStatus = (id) => {
-    setUsers(prev => prev.map(u =>
-      u._id === id ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' } : u
-    ))
+  const handleToggleStatus = async (u) => {
+    try {
+      const res  = await fetch(`/api/users/${u._id}/toggle-status`, {
+        method     : 'PUT',
+        headers    : { Authorization:`Bearer ${token}` },
+        credentials: 'include',
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message)
+      setUsers(prev => prev.map(x =>
+        x._id === u._id ? { ...x, isActive: data.isActive } : x
+      ))
+      toast.success(`${u.username} ${data.isActive ? 'activated' : 'deactivated'}`)
+    } catch (err) { toast.error(err.message || 'Status update failed') }
   }
+
+  const toggleExpand = (id) => setExpandedRow(prev => prev === id ? null : id)
 
   return (
     <AdminLayout admin={admin}>
@@ -217,7 +281,11 @@ export default function Users() {
           <div className="up-sec-hd"><i className="bi bi-funnel-fill" /><span>Report Type</span></div>
           <div className="up-rtabs">
             {REPORT_TYPES.map(t => (
-              <button key={t} className={`up-rtab ${reportTab===t?'up-rtab--on':''}`} onClick={()=>setReportTab(t)}>{t}</button>
+              <button
+                key={t}
+                className={`up-rtab ${reportTab===t?'up-rtab--on':''}`}
+                onClick={()=>setReportTab(t)}
+              >{t}</button>
             ))}
           </div>
         </div>
@@ -226,9 +294,15 @@ export default function Users() {
         <div className="up-section">
           <div className="up-sec-hd"><i className="bi bi-funnel-fill" /><span>Search-Users</span></div>
           <div className="up-search-row">
-            <input className="up-sinput" type="text" placeholder="Username"
-              value={srchInput} onChange={e=>setSrchInput(e.target.value)} onKeyDown={handleKey} />
-            <button className="up-sbtn" onClick={applySearch}><i className="bi bi-search" /> Search</button>
+            <input
+              className="up-sinput" type="text" placeholder="Username"
+              value={srchInput}
+              onChange={e=>setSrchInput(e.target.value)}
+              onKeyDown={handleKey}
+            />
+            <button className="up-sbtn" onClick={applySearch}>
+              <i className="bi bi-search" /> Search
+            </button>
           </div>
         </div>
 
@@ -236,7 +310,7 @@ export default function Users() {
         <div className="up-section up-section--clients">
 
           <div className="up-cl-title">
-            <span className="up-cl-owner">{admin?.username||'Iqbakpkr'}</span>
+            <span className="up-cl-owner">{admin?.username || 'Admin'}</span>
             <span className="up-cl-sep"> - </span>
             <span className="up-cl-default">Clients List | Default</span>
           </div>
@@ -257,7 +331,7 @@ export default function Users() {
             </div>
             <div className="up-sum-item">
               <span className="up-sum-lbl">Users</span>
-              <span className="up-sum-val">{users.length}</span>
+              <span className="up-sum-val">{list.length}</span>
             </div>
           </div>
 
@@ -274,11 +348,15 @@ export default function Users() {
               <span className="up-legend-txt">Edit</span>
               <span className="up-legend up-legend--l" title="Ledger">L</span>
               <span className="up-legend-txt">Ledger</span>
-              <span className={`up-legend up-legend--a ${activeFilter==='active'?'up-legend--active-on':''}`}
-                onClick={()=>setActiveFilter(f=>f==='active'?'all':'active')} title="Active">A</span>
+              <span
+                className={`up-legend up-legend--a ${activeFilter==='active'?'up-legend--active-on':''}`}
+                onClick={()=>setActiveFilter(f=>f==='active'?'all':'active')} title="Active"
+              >A</span>
               <span className="up-legend-txt">Active</span>
-              <span className={`up-legend up-legend--d ${activeFilter==='inactive'?'up-legend--inactive-on':''}`}
-                onClick={()=>setActiveFilter(f=>f==='inactive'?'all':'inactive')} title="InActive">D</span>
+              <span
+                className={`up-legend up-legend--d ${activeFilter==='inactive'?'up-legend--inactive-on':''}`}
+                onClick={()=>setActiveFilter(f=>f==='inactive'?'all':'inactive')} title="InActive"
+              >D</span>
               <span className="up-legend-txt">InActive</span>
             </div>
           </div>
@@ -286,11 +364,13 @@ export default function Users() {
           {/* table search */}
           <div className="up-tsearch-row">
             <span className="up-tsearch-lbl">Search:</span>
-            <input className="up-tsearch-inp" type="text" value={srchInput}
-              onChange={e=>{ setSrchInput(e.target.value); setSearch(e.target.value) }} />
+            <input
+              className="up-tsearch-inp" type="text" value={srchInput}
+              onChange={e=>{ setSrchInput(e.target.value); setSearch(e.target.value) }}
+            />
           </div>
 
-          {/* Load Balance / Total bar */}
+          {/* Load Balance / Totals bar */}
           <div className="up-loadbar">
             {balLoaded ? (
               <div className="up-totals-row">
@@ -330,14 +410,16 @@ export default function Users() {
               <table className="up-table">
                 <thead>
                   <tr>
+                    {/* always visible */}
                     <th>Username</th>
-                    <th>Type</th>
-                    <th>Credit</th>
-                    <th>Balance</th>
-                    <th>Client (P/L)</th>
-                    <th>Share</th>
-                    <th>Exposure</th>
-                    <th>Available Balance</th>
+                    <th className="up-th-type">Type</th>
+                    {/* desktop only */}
+                    <th className="up-th-desk">Credit</th>
+                    <th className="up-th-desk">Balance</th>
+                    <th className="up-th-desk">Client (P/L)</th>
+                    <th className="up-th-desk">Share</th>
+                    <th className="up-th-desk">Exposure</th>
+                    <th className="up-th-desk">Available Balance</th>
                     <th>Options</th>
                   </tr>
                 </thead>
@@ -352,40 +434,111 @@ export default function Users() {
                       </td>
                     </tr>
                   ) : filtered.map(u => (
-                    <tr key={u._id} className="up-tr">
-                      <td className="up-td-user">
-                        <span className={`up-uname ${u.status!=='active'?'up-uname--inactive':''}`}>
-                          {u.username}
-                        </span>
-                      </td>
-                      <td className="up-td-type">{u.type}</td>
-                      <td className="up-td-num">{balLoaded ? fmt(u.credit)   : '-'}</td>
-                      <td className="up-td-num">{balLoaded ? fmt(u.balance)  : '-'}</td>
-                      <td className="up-td-num">{balLoaded ? fmt(u.pl)       : '-'}</td>
-                      <td className="up-td-num">{balLoaded ? fmt(u.share)    : '-'}</td>
-                      <td className="up-td-num">{balLoaded ? fmt(u.exposure) : '-'}</td>
-                      <td className="up-td-num">{balLoaded ? fmt(u.availBal) : '-'}</td>
-                      <td>
-                        <div className="up-opts">
-                          <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
-                          <button className="up-opt up-opt--e" title="Edit" onClick={()=>setEditUser(u)}>
-                            <i className="bi bi-pencil-fill"/>
-                          </button>
-                          <button className="up-opt up-opt--l" title="Ledger">L</button>
+                    <>
+                      <tr key={u._id} className={`up-tr ${expandedRow===u._id?'up-tr--exp':''}`}>
+
+                        {/* Username — with mobile expand ⓘ button */}
+                        <td className="up-td-user">
+                          <span className={`up-uname ${!u.isActive?'up-uname--inactive':''}`}>
+                            {u.username}
+                          </span>
+                          {/* ⓘ only on mobile, triggers expand */}
                           <button
-                            className={`up-opt ${u.status==='active'?'up-opt--a':'up-opt--d'}`}
-                            title={u.status==='active'?'Active — click to deactivate':'InActive — click to activate'}
-                            onClick={()=>toggleStatus(u._id)}
+                            className="up-info-btn"
+                            title="Details"
+                            onClick={() => toggleExpand(u._id)}
                           >
-                            {u.status==='active'?'A':'D'}
+                            <i className={`bi ${expandedRow===u._id ? 'bi-chevron-up' : 'bi-info-circle-fill'}`}/>
                           </button>
-                          <button className="up-opt up-opt--s" title="Statement">S</button>
-                          <button className="up-opt up-opt--del" title="Delete" onClick={()=>setDeleteUser(u)}>
-                            <i className="bi bi-trash3-fill"/>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                        </td>
+
+                        <td className="up-td-type up-th-type">{u.type}</td>
+
+                        {/* desktop-only cells */}
+                        <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.credit)   : '-'}</td>
+                        <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.balance)  : '-'}</td>
+                        <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.pl)       : '-'}</td>
+                        <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.share)    : '-'}</td>
+                        <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.exposure) : '-'}</td>
+                        <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.availBal) : '-'}</td>
+
+                        {/* Options */}
+                        <td>
+                          <div className="up-opts">
+                            <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
+                            <button
+                              className="up-opt up-opt--e" title="Edit"
+                              onClick={e=>{ e.stopPropagation(); setEditUser(u) }}
+                            ><i className="bi bi-pencil-fill"/></button>
+                            <button className="up-opt up-opt--l" title="Ledger">L</button>
+                            <button
+                              className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
+                              title={u.isActive?'Active — click to deactivate':'InActive — click to activate'}
+                              onClick={e=>{ e.stopPropagation(); handleToggleStatus(u) }}
+                            >{u.isActive?'A':'D'}</button>
+                            <button className="up-opt up-opt--s" title="Statement">S</button>
+                            <button
+                              className="up-opt up-opt--del" title="Delete"
+                              onClick={e=>{ e.stopPropagation(); setDeleteUser(u) }}
+                            ><i className="bi bi-trash3-fill"/></button>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {/* ── MOBILE EXPAND BOX ── */}
+                      {expandedRow === u._id && (
+                        <tr key={`${u._id}-exp`} className="up-tr-expand">
+                          <td colSpan={9}>
+                            <div className="up-expand-box">
+                              <div className="up-exp-row">
+                                <span>Balance</span>
+                                <span>{fmt(u.balance)}</span>
+                              </div>
+                              <div className="up-exp-row">
+                                <span>Credit</span>
+                                <span>{fmt(u.credit)}</span>
+                              </div>
+                              <div className="up-exp-row">
+                                <span>Client (P/L)</span>
+                                <span>{fmt(u.pl)}</span>
+                              </div>
+                              <div className="up-exp-row">
+                                <span>Share</span>
+                                <span>{fmt(u.share)}</span>
+                              </div>
+                              <div className="up-exp-row">
+                                <span>Exposure</span>
+                                <span>{fmt(u.exposure)}</span>
+                              </div>
+                              <div className="up-exp-row">
+                                <span>Available Balance</span>
+                                <span>{fmt(u.availBal)}</span>
+                              </div>
+                              <div className="up-exp-opts">
+                                <span>Options</span>
+                                <div className="up-opts">
+                                  <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
+                                  <button
+                                    className="up-opt up-opt--e" title="Edit"
+                                    onClick={()=>setEditUser(u)}
+                                  ><i className="bi bi-pencil-fill"/></button>
+                                  <button className="up-opt up-opt--l" title="Ledger">L</button>
+                                  <button
+                                    className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
+                                    onClick={()=>handleToggleStatus(u)}
+                                  >{u.isActive?'A':'D'}</button>
+                                  <button className="up-opt up-opt--s" title="Statement">S</button>
+                                  <button
+                                    className="up-opt up-opt--del" title="Delete"
+                                    onClick={()=>setDeleteUser(u)}
+                                  ><i className="bi bi-trash3-fill"/></button>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </>
                   ))}
                 </tbody>
               </table>
@@ -394,10 +547,21 @@ export default function Users() {
         </div>
       </div>
 
-      {/* ── Modals ── */}
-      {editUser   && <EditModal   user={editUser}   onClose={()=>setEditUser(null)}   onSave={handleSaveEdit} />}
-      {deleteUser && <DeleteModal user={deleteUser} onClose={()=>setDeleteUser(null)} onConfirm={handleDelete} />}
-
+      {/* Modals */}
+      {editUser && (
+        <EditModal
+          user={editUser} token={token}
+          onClose={()=>setEditUser(null)}
+          onSaved={handleSaved}
+        />
+      )}
+      {deleteUser && (
+        <DeleteModal
+          user={deleteUser} token={token}
+          onClose={()=>setDeleteUser(null)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </AdminLayout>
   )
 }

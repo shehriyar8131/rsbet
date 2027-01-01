@@ -80,4 +80,35 @@ const toggleStatus = async (req, res) => {
   }
 }
 
-module.exports = { createUser, getUsers, getUser, toggleStatus }
+/* ── PUT /api/users/:id  — update user ── */
+const updateUser = async (req, res) => {
+  try {
+    const user = await User.findOne({ _id: req.params.id, createdBy: req.admin._id })
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' })
+
+    const { username, type, credit, share, status } = req.body
+    if (username) user.username = username.toLowerCase().trim()
+    if (type)     user.type     = type
+    if (credit !== undefined) user.credit = Number(credit)
+    if (share  !== undefined) user.share  = Number(share)
+    if (status) user.isActive = status === 'active'
+
+    await user.save()
+    res.status(200).json({ success: true, user })
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+/* ── DELETE /api/users/:id ── */
+const deleteUser = async (req, res) => {
+  try {
+    const user = await User.findOneAndDelete({ _id: req.params.id, createdBy: req.admin._id })
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' })
+    res.status(200).json({ success: true, message: 'User deleted' })
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+module.exports = { createUser, getUsers, getUser, toggleStatus, updateUser, deleteUser }
