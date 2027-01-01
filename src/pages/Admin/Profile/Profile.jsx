@@ -100,7 +100,6 @@ export default function Profile() {
               { label:'Role',           val: 'Owner',           gold: true },
               { label:'Last Login',     val: admin?.lastLogin   ? new Date(admin.lastLogin).toLocaleString('en-PK')  : '—' },
               { label:'Account Created',val: admin?.createdAt  ? new Date(admin.createdAt).toLocaleString('en-PK')  : '—' },
-              { label:'Password',       val: '••••••••',        dim: true },
             ].map((r, i) => (
               <div className="pr-row" key={i}>
                 <span className="pr-row-lbl">{r.label}</span>

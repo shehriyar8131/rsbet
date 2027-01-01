@@ -109,15 +109,6 @@ export default function AdminLayout({ children, admin }) {
               <Link to="/Admin/Profile" className="al-ditem" onClick={() => setDropOpen(false)}>
                 <i className="bi bi-person-circle" /> Profile
               </Link>
-              <Link
-                to="/Admin/Profile"
-                state={{ scroll: 'password' }}
-                className="al-ditem"
-                onClick={() => setDropOpen(false)}
-              >
-                <i className="bi bi-key-fill" /> Change Password
-              </Link>
-
               <span className="al-sep" />
 
               <button className="al-ditem al-ditem--out" onClick={logout}>

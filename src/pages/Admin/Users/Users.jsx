@@ -1,100 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
 import './Users.css'
-
-/* ── Add User Modal ── */
-function AddUserModal({ onClose, onAdd }) {
-  const [form, setForm] = useState({ username:'', password:'', role:'user', credit:'0', cash:'0' })
-  const [busy, setBusy] = useState(false)
-  const set = (k,v) => setForm(f => ({ ...f, [k]:v }))
-
-  const submit = async (e) => {
-    e.preventDefault()
-    if (form.password.length < 6) { toast.error('Password must be at least 6 characters'); return }
-    setBusy(true)
-    // simulate API — replace with real call later
-    await new Promise(r => setTimeout(r, 900))
-    onAdd({ ...form, _id: Date.now(), status:'active', createdAt: new Date(), lastLogin: null, downline:0 })
-    toast.success(`User "${form.username}" created!`)
-    setBusy(false)
-    onClose()
-  }
-
-  return (
-    <div className="modal-ov" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="modal-box">
-        <div className="modal-topbar" />
-        <div className="modal-hd">
-          <h3><i className="bi bi-person-plus-fill" /> Add New User</h3>
-          <button onClick={onClose}><i className="bi bi-x-lg" /></button>
-        </div>
-        <form onSubmit={submit} className="modal-form" autoComplete="off">
-
-          <div className="mf-row">
-            <div className="mf-grp">
-              <label>Username</label>
-              <div className="mf-field">
-                <i className="bi bi-person-fill" />
-                <input type="text" placeholder="Enter username" value={form.username}
-                  onChange={e => set('username', e.target.value)} required />
-              </div>
-            </div>
-            <div className="mf-grp">
-              <label>Password</label>
-              <div className="mf-field">
-                <i className="bi bi-lock-fill" />
-                <input type="password" placeholder="Min 6 chars" value={form.password}
-                  onChange={e => set('password', e.target.value)} required />
-              </div>
-            </div>
-          </div>
-
-          <div className="mf-row">
-            <div className="mf-grp">
-              <label>Cash (₨)</label>
-              <div className="mf-field">
-                <i className="bi bi-cash-stack" />
-                <input type="number" min="0" placeholder="0" value={form.cash}
-                  onChange={e => set('cash', e.target.value)} />
-              </div>
-            </div>
-            <div className="mf-grp">
-              <label>Credit (₨)</label>
-              <div className="mf-field">
-                <i className="bi bi-credit-card-fill" />
-                <input type="number" min="0" placeholder="0" value={form.credit}
-                  onChange={e => set('credit', e.target.value)} />
-              </div>
-            </div>
-          </div>
-
-          <div className="mf-grp">
-            <label>Role</label>
-            <div className="mf-field">
-              <i className="bi bi-shield-fill" />
-              <select value={form.role} onChange={e => set('role', e.target.value)}>
-                <option value="user">User</option>
-                <option value="agent">Agent</option>
-                <option value="subadmin">Sub Admin</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="modal-actions">
-            <button type="button" className="modal-cancel" onClick={onClose}>Cancel</button>
-            <button type="submit" className="modal-save" disabled={busy}>
-              {busy ? <><span className="modal-spin" />Creating…</> : <><i className="bi bi-check-lg" /> Create User</>}
-            </button>
-          </div>
-
-        </form>
-        <div className="modal-botbar" />
-      </div>
-    </div>
-  )
-}
 
 /* ── Users Page ── */
 export default function Users() {
@@ -102,7 +9,6 @@ export default function Users() {
   const [admin, setAdmin] = useState(null)
   const [users, setUsers] = useState([])
   const [search, setSearch] = useState('')
-  const [showAdd, setShowAdd] = useState(false)
   const token             = localStorage.getItem('adminToken')
 
   useEffect(() => {
@@ -140,7 +46,7 @@ export default function Users() {
             <h2 className="us-title">Users</h2>
             <p className="us-sub">Manage all registered users &amp; downline</p>
           </div>
-          <button className="us-add-btn" onClick={() => setShowAdd(true)}>
+          <button className="us-add-btn" onClick={() => navigate('/Create/User')}>
             <i className="bi bi-person-plus-fill" /> New User
           </button>
         </div>
@@ -277,12 +183,6 @@ export default function Users() {
 
       </div>
 
-      {showAdd && (
-        <AddUserModal
-          onClose={() => setShowAdd(false)}
-          onAdd={(u) => setUsers(prev => [...prev, u])}
-        />
-      )}
     </AdminLayout>
   )
 }
