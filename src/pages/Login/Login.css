@@ -155,8 +155,8 @@ body { font-family: 'Poppins', sans-serif; overflow: hidden; }
 }
 .lp-ov {
   position:absolute; inset:0; z-index:0;
-  background: radial-gradient(ellipse 65% 90% at 50% 50%,
-    rgba(0,0,0,.50) 0%, rgba(4,0,14,.75) 100%);
+  background: radial-gradient(ellipse 70% 95% at 50% 50%,
+    rgba(0,0,0,.60) 0%, rgba(3,0,12,.82) 100%);
 }
 .lp-orb {
   position:absolute; border-radius:50%;
@@ -191,18 +191,18 @@ body { font-family: 'Poppins', sans-serif; overflow: hidden; }
   border-radius:26px;
   display:flex; flex-direction:column; align-items:center;
 
-  /* Solid enough so it shows on all browsers/deployments */
-  background: rgba(6, 0, 18, 0.78);
-  backdrop-filter: blur(24px) saturate(1.8);
-  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  /* Dark solid — no transparency issue on any browser */
+  background: rgba(5, 0, 15, 0.93);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
 
-  border: 1px solid rgba(255,212,0,.28);
+  border: 1.5px solid rgba(255,212,0,.35);
   box-shadow:
-    0 0 0 1px rgba(157,78,255,.18),
-    0 32px 90px rgba(0,0,0,.85),
-    0 0 80px rgba(123,47,255,.22),
-    inset 0 1.5px 0 rgba(255,215,0,.2),
-    inset 0 -1px 0 rgba(157,78,255,.12);
+    0 0 0 1px rgba(157,78,255,.22),
+    0 32px 90px rgba(0,0,0,.92),
+    0 0 80px rgba(123,47,255,.28),
+    inset 0 1.5px 0 rgba(255,215,0,.25),
+    inset 0 -1px 0 rgba(157,78,255,.15);
 
   animation: cardIn .8s cubic-bezier(.22,1,.36,1) both;
 }
@@ -297,24 +297,24 @@ body { font-family: 'Poppins', sans-serif; overflow: hidden; }
 .field {
   display:flex; align-items:center;
   height:56px; border-radius:15px;
-  border:1.5px solid rgba(255,212,0,.22);
-  background: rgba(255,255,255,.10);
+  border: 1.5px solid rgba(255,212,0,.30);
+  background: rgba(255, 255, 255, 0.10);
   overflow:hidden; position:relative;
   transition:border-color .28s, box-shadow .28s, background .28s;
 }
 .field::before {
   content:'';
   position:absolute; top:0; left:10%; right:10%; height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
   pointer-events:none;
 }
 .field:focus-within {
-  border-color:rgba(255,212,0,.7);
-  background:rgba(255,255,255,.14);
+  border-color: rgba(255,212,0,.80);
+  background: rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 0 0 4px rgba(255,215,0,.09),
-    0 0 28px rgba(157,78,255,.25),
-    inset 0 1px 0 rgba(255,255,255,.1);
+    0 0 0 4px rgba(255,215,0,.10),
+    0 0 28px rgba(157,78,255,.28),
+    inset 0 1px 0 rgba(255,255,255,.12);
 }
 
 .fi {
@@ -335,7 +335,7 @@ body { font-family: 'Poppins', sans-serif; overflow: hidden; }
   padding:0; letter-spacing:.2px;
 }
 .finput::placeholder {
-  color:rgba(210,190,255,.55);
+  color: rgba(200, 180, 255, 0.70);
   font-weight:400; font-size:.85rem;
 }
 
