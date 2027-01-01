@@ -291,42 +291,6 @@ body { font-family: 'Poppins', sans-serif; overflow: hidden; }
   box-shadow:0 0 10px rgba(255,215,0,.2);
 }
 
-/* ── Tab toggle ── */
-.tab-row {
-  display: flex; width: 100%; gap: 8px;
-  margin-bottom: 16px;
-  background: rgba(255,255,255,.05);
-  border: 1px solid rgba(255,212,0,.15);
-  border-radius: 12px; padding: 4px;
-}
-.tab-btn {
-  flex: 1; height: 38px;
-  border: none; border-radius: 9px;
-  background: transparent;
-  font-family: 'Poppins', sans-serif;
-  font-size: .78rem; font-weight: 600;
-  letter-spacing: .5px;
-  color: rgba(200,175,255,.45);
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  transition: all .25s;
-}
-.tab-btn:hover { color: rgba(200,175,255,.75); }
-.tab-active {
-  background: rgba(157,78,255,.2) !important;
-  color: #fff !important;
-  border: 1px solid rgba(255,212,0,.3) !important;
-  box-shadow: 0 0 14px rgba(157,78,255,.2);
-}
-
-/* admin button variant */
-.lbtn-admin {
-  background: linear-gradient(110deg,
-    #9d4eff 0%, #7b2fff 25%,
-    #c850ff 55%, #e040fb 80%,
-    #ffd700 100%) !important;
-}
-
 /* ── form ── */
 .lp-form { width:100%; display:flex; flex-direction:column; gap:16px; }
 

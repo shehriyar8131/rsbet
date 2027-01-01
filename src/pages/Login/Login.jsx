@@ -57,7 +57,11 @@ function Loader() {
           <div className="ld-r1" /><div className="ld-r2" /><div className="ld-r3" />
           <img src="/favico.png" className="ld-logo" alt="" />
         </div>
-        <p className="ld-brand"><span className="lb-rs">Rs</span><span className="lb-bet">Bet</span><span className="lb-exch">Exch</span></p>
+        <p className="ld-brand">
+          <span className="lb-rs">Rs</span>
+          <span className="lb-bet">Bet</span>
+          <span className="lb-exch">Exch</span>
+        </p>
         <p className="ld-slogan">Pakistan's No.1 Betting Exchange</p>
         <div className="ld-track"><div className="ld-fill" /></div>
         <p className="ld-txt">Loading<span className="ld-d"><b>.</b><b>.</b><b>.</b></span></p>
@@ -68,62 +72,56 @@ function Loader() {
 
 /* ── Login Page ── */
 export default function Login() {
-  const navigate              = useNavigate()
-  const [loading, setLoading] = useState(true)
-  const [isAdmin, setIsAdmin] = useState(false)   // toggle user/admin
+  const navigate                = useNavigate()
+  const [loading, setLoading]   = useState(true)
   const [showPass, setShowPass] = useState(false)
-  const [user, setUser]       = useState('')
-  const [pass, setPass]       = useState('')
-  const [busy, setBusy]       = useState(false)
+  const [user, setUser]         = useState('')
+  const [pass, setPass]         = useState('')
+  const [busy, setBusy]         = useState(false)
 
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 3200)
     return () => clearTimeout(t)
   }, [])
 
-  // reset fields on tab switch
-  const switchTab = (admin) => {
-    setIsAdmin(admin)
-    setUser(''); setPass(''); setShowPass(false)
-  }
-
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
 
-    if (isAdmin) {
-      // ── Admin login ──
-      try {
-        const res  = await fetch('/api/auth/login', {
-          method:      'POST',
-          headers:     { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body:        JSON.stringify({ username: user, password: pass }),
-        })
-        const data = await res.json()
-        if (!res.ok) throw new Error(data.message || 'Invalid credentials')
+    try {
+      // Try admin login first
+      const res  = await fetch('/api/auth/login', {
+        method:      'POST',
+        headers:     { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body:        JSON.stringify({ username: user, password: pass }),
+      })
+      const data = await res.json()
+
+      if (res.ok && data.success) {
+        // ── Admin credentials matched ──
         localStorage.setItem('adminToken', data.token)
         toast.success(`Welcome back, ${data.admin.username}!`)
         navigate('/admin/dashboard')
-      } catch (err) {
-        toast.error(err.message)
-      } finally {
-        setBusy(false)
+        return
       }
-    } else {
-      // ── User login — Coming Soon ──
-      await new Promise(r => setTimeout(r, 1400))
-      toast.custom((t) => (
-        <div className={`cs-toast ${t.visible ? 'cs-in' : 'cs-out'}`}>
-          <div className="cs-icon"><i className="bi bi-clock-history" /></div>
-          <div className="cs-body">
-            <p className="cs-title">Coming Soon!</p>
-            <p className="cs-msg">We're working on something amazing. Stay tuned!</p>
-          </div>
-        </div>
-      ), { duration: 4000 })
-      setBusy(false)
+    } catch {
+      // backend unreachable — fall through to coming soon
     }
+
+    // ── Not admin — show Coming Soon ──
+    await new Promise(r => setTimeout(r, 800))
+    toast.custom((t) => (
+      <div className={`cs-toast ${t.visible ? 'cs-in' : 'cs-out'}`}>
+        <div className="cs-icon"><i className="bi bi-clock-history" /></div>
+        <div className="cs-body">
+          <p className="cs-title">Coming Soon!</p>
+          <p className="cs-msg">We're working on something amazing. Stay tuned!</p>
+        </div>
+      </div>
+    ), { duration: 4000 })
+
+    setBusy(false)
   }
 
   if (loading) return <Loader />
@@ -132,7 +130,9 @@ export default function Login() {
     <div className="lp" style={{ backgroundImage: `url(${bgImg})` }}>
       <div className="lp-ov" />
       <Particles />
-      <div className="lp-orb lp-orb-a" /><div className="lp-orb lp-orb-b" /><div className="lp-orb lp-orb-c" />
+      <div className="lp-orb lp-orb-a" />
+      <div className="lp-orb lp-orb-b" />
+      <div className="lp-orb lp-orb-c" />
 
       <div className="card">
         <i className="brk tl" /><i className="brk tr" />
@@ -149,40 +149,23 @@ export default function Login() {
 
         {/* brand */}
         <h1 className="brand">
-          <span className="br-rs">Rs</span><span className="br-bet">Bet</span><span className="br-exch">Exch</span>
+          <span className="br-rs">Rs</span>
+          <span className="br-bet">Bet</span>
+          <span className="br-exch">Exch</span>
         </h1>
         <p className="brand-sub">✦ Pakistan's No.1 Betting Exchange ✦</p>
 
-        {/* ── Tab toggle ── */}
-        <div className="tab-row">
-          <button
-            type="button"
-            className={`tab-btn ${!isAdmin ? 'tab-active' : ''}`}
-            onClick={() => switchTab(false)}
-          >
-            <i className="bi bi-person-fill" /> User Login
-          </button>
-          <button
-            type="button"
-            className={`tab-btn ${isAdmin ? 'tab-active' : ''}`}
-            onClick={() => switchTab(true)}
-          >
-            <i className="bi bi-shield-lock-fill" /> Admin
-          </button>
-        </div>
-
         <div className="div-line" />
 
-        {/* form */}
+        {/* form — single clean form, no toggle */}
         <form onSubmit={submit} autoComplete="off" className="lp-form">
+
           <div className="field">
-            <span className="fi">
-              <i className={`bi ${isAdmin ? 'bi-shield-fill' : 'bi-person-fill'}`} />
-            </span>
+            <span className="fi"><i className="bi bi-person-fill" /></span>
             <input
               className="finput"
               type="text"
-              placeholder={isAdmin ? 'Admin Username' : 'Username'}
+              placeholder="Username"
               value={user}
               onChange={e => setUser(e.target.value)}
               required
@@ -200,23 +183,27 @@ export default function Login() {
               onChange={e => setPass(e.target.value)}
               required
             />
-            <button type="button" className="feye" onClick={() => setShowPass(p => !p)} tabIndex={-1}>
+            <button
+              type="button"
+              className="feye"
+              onClick={() => setShowPass(p => !p)}
+              tabIndex={-1}
+            >
               <i className={`bi ${showPass ? 'bi-eye-slash-fill' : 'bi-eye-fill'}`} />
             </button>
           </div>
 
-          <button type="submit" className={`lbtn ${isAdmin ? 'lbtn-admin' : ''}`} disabled={busy}>
+          <button type="submit" className="lbtn" disabled={busy}>
             <span className="lbtn-glow" />
             <span className="lbtn-shine" />
             <span className="lbtn-label">
               {busy
                 ? <><span className="lspinner" />Signing In…</>
-                : isAdmin
-                  ? <><i className="bi bi-shield-lock-fill" />&nbsp;ADMIN LOGIN</>
-                  : <><i className="bi bi-box-arrow-in-right" />&nbsp;LOGIN NOW</>
+                : <><i className="bi bi-box-arrow-in-right" />&nbsp;LOGIN NOW</>
               }
             </span>
           </button>
+
         </form>
 
         <div className="card-bar-bot" />
