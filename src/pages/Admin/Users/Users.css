@@ -538,19 +538,20 @@
   margin     : 0;
   padding    : 0;
   display    : flex;
-  flex-direction: column;
-  gap        : 0;
+  flex-wrap  : wrap;          /* desktop: left-to-right */
+  flex-direction: row;
+  gap        : 0 32px;
+  align-items: flex-start;
 }
 .up-exp-list li {
   display     : flex;
   align-items : center;
   gap         : 6px;
-  padding     : 5px 0;
+  padding     : 6px 0;
   font-size   : .8rem;
   color       : var(--txt);
-  border-bottom: 1px solid rgba(255,255,255,.04);
+  white-space : nowrap;
 }
-.up-exp-list li:last-child { border-bottom: none; }
 
 /* bullet dot */
 .up-exp-list li::before {
@@ -561,20 +562,26 @@
   margin-right: 2px;
 }
 
-/* label + value */
+/* label */
 .up-exp-list li span:first-child {
-  color      : var(--txt);
-  min-width  : 130px;
+  color      : var(--txt-dim);
 }
+/* value */
 .up-exp-list li span:last-child {
   color      : var(--txt-bright);
   font-weight: 600;
 }
 
-/* Options li — no bullet, flex row */
-.up-exp-opts-li { gap:10px !important; }
+/* Options li — no bullet, always full width */
+.up-exp-opts-li {
+  flex-basis  : 100%;
+  gap         : 10px !important;
+  padding-top : 8px !important;
+  border-top  : 1px solid rgba(255,255,255,.05);
+  margin-top  : 4px;
+}
 .up-exp-opts-li::before { display:none !important; }
-.up-exp-opts-li span:first-child { color: var(--txt-dim); min-width:60px; }
+.up-exp-opts-li span:first-child { color:var(--txt-dim); min-width:60px; }
 
 .up-tr--exp { background:rgba(255,215,0,.02) !important; }
 
@@ -596,6 +603,19 @@
     padding-bottom:8px; margin-right:0;
   }
   .up-total-item:last-child { border-bottom:none; padding-bottom:0; }
+
+  /* mobile: expand box goes vertical (bullet list top-to-bottom) */
+  .up-exp-list {
+    flex-direction: column;
+    gap: 0;
+  }
+  .up-exp-list li {
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    white-space: normal;
+  }
+  .up-exp-list li:last-child { border-bottom: none; }
+  .up-exp-list li span:first-child { min-width: 130px; }
+  .up-exp-opts-li { border-top: none; margin-top: 0; }
 }
 
 @media(max-width:600px) {
