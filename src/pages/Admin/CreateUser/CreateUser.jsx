@@ -4,23 +4,30 @@ import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
 import './CreateUser.css'
 
+/* generate random password */
+const genPass = () => {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$'
+  return Array.from({ length: 10 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
+}
+
 export default function CreateUser() {
   const navigate          = useNavigate()
   const [admin, setAdmin] = useState(null)
   const [busy,  setBusy]  = useState(false)
-  const [form,  setForm]  = useState({
-    username:   '',
-    password:   '',
-    type:       'user',
-    isActive:   true,
-    bettingAllowed: true,
-    reference:  '',
-    note:       '',
-  })
+  const [copied, setCopied] = useState(false)
   const [showPass, setShowPass] = useState(false)
+  const [form, setForm]   = useState({
+    username:       '',
+    password:       '',
+    type:           'bettor',
+    isActive:       true,
+    bettingAllowed: true,
+    phone:          '',
+    reference:      '',
+    note:           '',
+  })
   const token = localStorage.getItem('adminToken')
-
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
+  const set   = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
   useEffect(() => {
     if (!token) { navigate('/User/Login'); return }
@@ -32,12 +39,27 @@ export default function CreateUser() {
     }).catch(() => navigate('/User/Login'))
   }, [])
 
+  const handleGenerate = () => {
+    set('password', genPass())
+    setShowPass(true)
+  }
+
+  const handleCopyCredentials = () => {
+    if (!form.username || !form.password) { toast.error('Enter username and password first'); return }
+    const text = `Username: ${form.username}\nPassword: ${form.password}`
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true)
+      toast.success('Credentials copied!')
+      setTimeout(() => setCopied(false), 2000)
+    })
+  }
+
   const submit = async (e) => {
     e.preventDefault()
+    if (!form.username.trim()) { toast.error('Username is required'); return }
     if (form.password.length < 6) { toast.error('Password must be at least 6 characters'); return }
     setBusy(true)
     try {
-      // placeholder — replace with real API call
       await new Promise(r => setTimeout(r, 1000))
       toast.success(`User "${form.username}" created successfully!`)
       navigate('/Admin/Users')
@@ -46,39 +68,35 @@ export default function CreateUser() {
     } finally { setBusy(false) }
   }
 
-  const cancel = () => navigate('/Admin/Users')
+  const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : ''
 
   return (
     <AdminLayout admin={admin}>
       <div className="cu-page">
 
-        {/* breadcrumb */}
-        <div className="cu-breadcrumb">
-          <Link to="/Admin/Users" className="cu-bc-link">
-            <i className="bi bi-people-fill" /> Users
-          </Link>
-          <i className="bi bi-chevron-right cu-bc-sep" />
-          <span>Create User</span>
-        </div>
-
-        {/* header */}
-        <div className="cu-head">
-          <h2 className="cu-title">Create New User</h2>
-          <p className="cu-sub">Fill in the details to create a new account</p>
+        {/* sub-header */}
+        <div className="cu-subhd">
+          <div className="cu-breadcrumb">
+            <Link to="/Admin/Users" className="cu-bc-link">
+              <i className="bi bi-people-fill" /> Users
+            </Link>
+            <i className="bi bi-chevron-right cu-bc-sep" />
+            <span>Create User</span>
+          </div>
+          <h2 className="cu-title">
+            Create New User under <em>{cap(admin?.username)}</em>
+          </h2>
         </div>
 
         {/* form card */}
         <div className="cu-card">
           <form onSubmit={submit} autoComplete="off" className="cu-form">
 
-            {/* row 1 — username + password */}
-            <div className="cu-row">
-              <div className="cu-grp">
-                <label className="cu-label">
-                  <i className="bi bi-person-fill" /> Username <span className="cu-req">*</span>
-                </label>
+            {/* USERNAME */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">Username</label>
+              <div className="cu-field-wrap">
                 <div className="cu-field">
-                  <i className="bi bi-person-fill" />
                   <input
                     type="text"
                     placeholder="Enter username"
@@ -88,50 +106,109 @@ export default function CreateUser() {
                   />
                 </div>
               </div>
+            </div>
 
-              <div className="cu-grp">
-                <label className="cu-label">
-                  <i className="bi bi-lock-fill" /> Password <span className="cu-req">*</span>
-                </label>
+            {/* PASSWORD */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">Password</label>
+              <div className="cu-field-wrap cu-field-wrap--pass">
                 <div className="cu-field">
-                  <i className="bi bi-lock-fill" />
                   <input
                     type={showPass ? 'text' : 'password'}
-                    placeholder="Min 6 characters"
+                    placeholder="Enter password"
                     value={form.password}
                     onChange={e => set('password', e.target.value)}
                     required
                   />
-                  <button type="button" onClick={() => setShowPass(p => !p)} tabIndex={-1}>
+                  <button type="button" className="cu-eye" onClick={() => setShowPass(p => !p)} tabIndex={-1}>
                     <i className={`bi ${showPass ? 'bi-eye-slash-fill' : 'bi-eye-fill'}`} />
                   </button>
+                </div>
+                <button type="button" className="cu-pill-btn" onClick={handleGenerate}>
+                  <i className="bi bi-magic" /> Generate
+                </button>
+                <button type="button" className={`cu-pill-btn ${copied ? 'cu-pill-btn--copied' : ''}`} onClick={handleCopyCredentials}>
+                  <i className={`bi ${copied ? 'bi-check-lg' : 'bi-clipboard'}`} />
+                  {copied ? 'Copied!' : 'Copy Credentials'}
+                </button>
+              </div>
+            </div>
+
+            {/* TYPE — radio buttons like screenshot */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">Type</label>
+              <div className="cu-field-wrap">
+                <div className="cu-radio-group">
+                  {[
+                    { val: 'sub-owner', label: 'Sub-Owner' },
+                    { val: 'bettor',    label: 'Bettor'    },
+                  ].map(opt => (
+                    <label key={opt.val} className={`cu-radio ${form.type === opt.val ? 'cu-radio--on' : ''}`}>
+                      <span className={`cu-radio-dot ${form.type === opt.val ? 'cu-radio-dot--on' : ''}`} />
+                      <input
+                        type="radio"
+                        name="type"
+                        value={opt.val}
+                        checked={form.type === opt.val}
+                        onChange={() => set('type', opt.val)}
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* row 2 — type + reference */}
-            <div className="cu-row">
-              <div className="cu-grp">
-                <label className="cu-label">
-                  <i className="bi bi-shield-fill" /> Account Type <span className="cu-req">*</span>
+            {/* IS ACTIVE — checkbox like screenshot */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">IsActive</label>
+              <div className="cu-field-wrap">
+                <label className="cu-check">
+                  <input
+                    type="checkbox"
+                    checked={form.isActive}
+                    onChange={e => set('isActive', e.target.checked)}
+                  />
+                  <span className="cu-check-box" />
                 </label>
-                <div className="cu-field cu-select-wrap">
-                  <i className="bi bi-shield-fill" />
-                  <select value={form.type} onChange={e => set('type', e.target.value)}>
-                    <option value="user">User</option>
-                    <option value="agent">Agent</option>
-                    <option value="subadmin">Sub Admin</option>
-                  </select>
-                  <i className="bi bi-chevron-down cu-sel-arr" />
+              </div>
+            </div>
+
+            {/* BETTING ALLOWED */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">Betting Allowed</label>
+              <div className="cu-field-wrap">
+                <label className="cu-check">
+                  <input
+                    type="checkbox"
+                    checked={form.bettingAllowed}
+                    onChange={e => set('bettingAllowed', e.target.checked)}
+                  />
+                  <span className="cu-check-box" />
+                </label>
+              </div>
+            </div>
+
+            {/* PHONE */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">Phone</label>
+              <div className="cu-field-wrap">
+                <div className="cu-field">
+                  <input
+                    type="tel"
+                    placeholder="Phone number (optional)"
+                    value={form.phone}
+                    onChange={e => set('phone', e.target.value)}
+                  />
                 </div>
               </div>
+            </div>
 
-              <div className="cu-grp">
-                <label className="cu-label">
-                  <i className="bi bi-link-45deg" /> Reference
-                </label>
+            {/* REFERENCE */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">Reference</label>
+              <div className="cu-field-wrap">
                 <div className="cu-field">
-                  <i className="bi bi-link-45deg" />
                   <input
                     type="text"
                     placeholder="Reference (optional)"
@@ -142,69 +219,36 @@ export default function CreateUser() {
               </div>
             </div>
 
-            {/* row 3 — toggles */}
-            <div className="cu-row cu-row-toggles">
-              <div className="cu-toggle-grp">
-                <div className="cu-toggle-info">
-                  <span className="cu-toggle-lbl">
-                    <i className="bi bi-toggle-on" /> Is Active
-                  </span>
-                  <span className="cu-toggle-desc">Allow this user to login</span>
+            {/* NOTES */}
+            <div className="cu-row-item cu-row-item--top">
+              <label className="cu-lbl">Notes</label>
+              <div className="cu-field-wrap">
+                <div className="cu-field cu-field--textarea">
+                  <textarea
+                    placeholder="Add notes (optional)..."
+                    value={form.note}
+                    onChange={e => set('note', e.target.value)}
+                    rows={4}
+                  />
                 </div>
-                <button
-                  type="button"
-                  className={`cu-toggle ${form.isActive ? 'cu-toggle--on' : ''}`}
-                  onClick={() => set('isActive', !form.isActive)}
-                >
-                  <span className="cu-toggle-thumb" />
-                </button>
-              </div>
-
-              <div className="cu-toggle-grp">
-                <div className="cu-toggle-info">
-                  <span className="cu-toggle-lbl">
-                    <i className="bi bi-controller" /> Betting Allowed
-                  </span>
-                  <span className="cu-toggle-desc">Allow placing bets</span>
-                </div>
-                <button
-                  type="button"
-                  className={`cu-toggle ${form.bettingAllowed ? 'cu-toggle--on' : ''}`}
-                  onClick={() => set('bettingAllowed', !form.bettingAllowed)}
-                >
-                  <span className="cu-toggle-thumb" />
-                </button>
               </div>
             </div>
 
-            {/* note */}
-            <div className="cu-grp cu-grp-full">
-              <label className="cu-label">
-                <i className="bi bi-sticky-fill" /> Note
-              </label>
-              <div className="cu-textarea-wrap">
-                <textarea
-                  placeholder="Add any notes about this user (optional)..."
-                  value={form.note}
-                  onChange={e => set('note', e.target.value)}
-                  rows={3}
-                  className="cu-textarea"
-                />
+            {/* ACTIONS */}
+            <div className="cu-row-item cu-row-item--actions">
+              <label className="cu-lbl" />
+              <div className="cu-field-wrap cu-actions">
+                <button type="submit" className="cu-submit" disabled={busy}>
+                  <span className="cu-shine" />
+                  {busy
+                    ? <><span className="cu-spin" /> Submitting…</>
+                    : <><i className="bi bi-check-lg" /> Submit</>
+                  }
+                </button>
+                <button type="button" className="cu-cancel" onClick={() => navigate('/Admin/Users')}>
+                  <i className="bi bi-x-lg" /> Cancel
+                </button>
               </div>
-            </div>
-
-            {/* actions */}
-            <div className="cu-actions">
-              <button type="button" className="cu-cancel" onClick={cancel}>
-                <i className="bi bi-x-lg" /> Cancel
-              </button>
-              <button type="submit" className="cu-submit" disabled={busy}>
-                <span className="cu-submit-shine" />
-                {busy
-                  ? <><span className="cu-spin" /> Creating…</>
-                  : <><i className="bi bi-person-plus-fill" /> Create User</>
-                }
-              </button>
             </div>
 
           </form>

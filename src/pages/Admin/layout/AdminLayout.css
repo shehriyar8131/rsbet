@@ -57,6 +57,15 @@ body { font-family:'Poppins',sans-serif; }
   -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
 }
 
+/* mobile username — hidden on desktop, shown on mobile */
+.al-mobile-name {
+  display: none;
+  font-size: .95rem; font-weight: 800;
+  background: linear-gradient(90deg, #fff, #d4c0ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  flex: 1; text-align: center;
+}
+
 .al-spacer { flex:1; }
 
 /* user button */
@@ -195,6 +204,11 @@ body { font-family:'Poppins',sans-serif; }
 @media(max-width:768px) {
   /* show hamburger */
   .al-hamburger { display:flex; }
+
+  /* hide brand logo on mobile, show username instead */
+  .al-brand { display:none; }
+  .al-mobile-name { display:block; }
+  .al-spacer { display:none; }
 
   /* hide uinfo + arrow on mobile header */
   .al-uinfo { display:none; }

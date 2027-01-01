@@ -46,9 +46,6 @@ export default function Users() {
             <h2 className="us-title">Users</h2>
             <p className="us-sub">Manage all registered users &amp; downline</p>
           </div>
-          <button className="us-add-btn" onClick={() => navigate('/Create/User')}>
-            <i className="bi bi-person-plus-fill" /> New User
-          </button>
         </div>
 
         {/* ── stat cards ── */}
@@ -106,19 +103,24 @@ export default function Users() {
 
         {/* ── toolbar ── */}
         <div className="us-toolbar">
-          <div className="us-search">
-            <i className="bi bi-search" />
-            <input
-              type="text"
-              placeholder="Search username…"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            {search && (
-              <button onClick={() => setSearch('')}><i className="bi bi-x" /></button>
-            )}
+          <button className="us-add-btn" onClick={() => navigate('/Create/User')}>
+            <i className="bi bi-person-plus-fill" /> New User
+          </button>
+          <div className="us-toolbar-right">
+            <div className="us-search">
+              <i className="bi bi-search" />
+              <input
+                type="text"
+                placeholder="Search username…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+              {search && (
+                <button onClick={() => setSearch('')}><i className="bi bi-x" /></button>
+              )}
+            </div>
+            <span className="us-count">{filtered.length} result{filtered.length !== 1 ? 's' : ''}</span>
           </div>
-          <span className="us-count">{filtered.length} result{filtered.length !== 1 ? 's' : ''}</span>
         </div>
 
         {/* ── table ── */}
@@ -131,17 +133,17 @@ export default function Users() {
                 <th>Role</th>
                 <th>Cash (₨)</th>
                 <th>Credit (₨)</th>
+                <th>Exposure</th>
                 <th>Downline</th>
                 <th>Status</th>
                 <th>Joined</th>
-                <th>Last Login</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={10}>
+                  <td colSpan={9}>
                     <div className="us-empty">
                       <i className="bi bi-people" />
                       <p>No users yet</p>
@@ -159,6 +161,7 @@ export default function Users() {
                   <td><span className={`us-role us-role--${u.role}`}>{u.role}</span></td>
                   <td className="us-money">₨ {Number(u.cash||0).toLocaleString()}</td>
                   <td className="us-money">₨ {Number(u.credit||0).toLocaleString()}</td>
+                  <td className="us-exposure">{Number(u.exposure||0).toLocaleString()}</td>
                   <td className="us-num">{u.downline || 0}</td>
                   <td>
                     <span className={`us-badge ${u.status === 'active' ? 'us-badge--on' : 'us-badge--off'}`}>
@@ -167,7 +170,6 @@ export default function Users() {
                     </span>
                   </td>
                   <td className="us-date">{u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}</td>
-                  <td className="us-date">{u.lastLogin  ? new Date(u.lastLogin).toLocaleString()   : '—'}</td>
                   <td>
                     <div className="us-acts">
                       <button className="us-act us-act--view"  title="View"><i className="bi bi-eye-fill" /></button>

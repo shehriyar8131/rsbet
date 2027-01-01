@@ -67,13 +67,16 @@ export default function AdminLayout({ children, admin }) {
           <i className={`bi ${sideOpen ? 'bi-x-lg' : 'bi-list'}`} />
         </button>
 
-        {/* brand */}
+        {/* brand — hidden on mobile */}
         <Link to="/Admin/Dashboard" className="al-brand">
           <img src="/favico.png" alt="" className="al-brand-logo" />
           <span className="al-brand-txt">
             <span className="al-b1">Rs</span><span className="al-b2">Bet</span><span className="al-b3">Exch</span>
           </span>
         </Link>
+
+        {/* mobile username — only visible on mobile */}
+        <span className="al-mobile-name">{displayName}</span>
 
         <div className="al-spacer" />
 
