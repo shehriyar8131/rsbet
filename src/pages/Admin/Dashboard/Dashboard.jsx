@@ -1,19 +1,16 @@
 import { useState, useEffect } from 'react'
-import { useNavigate }         from 'react-router-dom'
-import toast                   from 'react-hot-toast'
-import ChangePassword from './ChangePassword'
+import { useNavigate } from 'react-router-dom'
+import AdminLayout from '../layout/AdminLayout'
 import './Dashboard.css'
 
 export default function Dashboard() {
-  const navigate              = useNavigate()
-  const [admin, setAdmin]     = useState(null)
-  const [stats, setStats]     = useState(null)
-  const [showCP, setShowCP]   = useState(false)
-
-  const token = localStorage.getItem('adminToken')
+  const navigate          = useNavigate()
+  const [admin, setAdmin] = useState(null)
+  const [stats, setStats] = useState(null)
+  const token             = localStorage.getItem('adminToken')
 
   useEffect(() => {
-    if (!token) { navigate('/admin/login'); return }
+    if (!token) { navigate('/User/Login'); return }
     fetchMe()
     fetchStats()
   }, [])
@@ -21,166 +18,84 @@ export default function Dashboard() {
   const fetchMe = async () => {
     try {
       const res  = await fetch('/api/auth/me', {
-        headers:     { Authorization: `Bearer ${token}` },
-        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` }, credentials: 'include',
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.message)
       setAdmin(data.admin)
-    } catch {
-      navigate('/admin/login')
-    }
+    } catch { navigate('/User/Login') }
   }
 
   const fetchStats = async () => {
     try {
       const res  = await fetch('/api/dashboard/stats', {
-        headers:     { Authorization: `Bearer ${token}` },
-        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` }, credentials: 'include',
       })
       const data = await res.json()
       if (res.ok) setStats(data.stats)
     } catch {}
   }
 
-  const logout = async () => {
-    await fetch('/api/auth/logout', {
-      method:      'POST',
-      headers:     { Authorization: `Bearer ${token}` },
-      credentials: 'include',
-    })
-    localStorage.removeItem('adminToken')
-    toast.success('Logged out')
-    navigate('/admin/login')
-  }
-
   return (
-    <div className="db-wrap">
-      <div className="db-orb db-orb1" />
-      <div className="db-orb db-orb2" />
+    <AdminLayout admin={admin}>
+      <div className="db-page">
 
-      {/* ── Sidebar ── */}
-      <aside className="db-sidebar">
-        <div className="db-logo-wrap">
-          <img src="/favico.png" alt="logo" className="db-logo" />
-        </div>
-        <p className="db-brand">RsBetExch</p>
-        <p className="db-role">Admin Panel</p>
-
-        <nav className="db-nav">
-          <a href="#" className="db-nav-item active">
-            <i className="bi bi-grid-fill" /> Dashboard
-          </a>
-          <a href="#" className="db-nav-item">
-            <i className="bi bi-people-fill" /> Users
-          </a>
-          <a href="#" className="db-nav-item">
-            <i className="bi bi-bar-chart-fill" /> Bets
-          </a>
-          <a href="#" className="db-nav-item">
-            <i className="bi bi-cash-stack" /> Transactions
-          </a>
-          <a href="#" className="db-nav-item">
-            <i className="bi bi-gear-fill" /> Settings
-          </a>
-        </nav>
-
-        <div className="db-sidebar-bottom">
-          <button className="db-nav-item db-cp-btn" onClick={() => setShowCP(true)}>
-            <i className="bi bi-key-fill" /> Change Password
-          </button>
-          <button className="db-nav-item db-logout" onClick={logout}>
-            <i className="bi bi-box-arrow-left" /> Logout
-          </button>
-        </div>
-      </aside>
-
-      {/* ── Main ── */}
-      <main className="db-main">
-
-        {/* Header */}
-        <header className="db-header">
+        {/* page title */}
+        <div className="db-page-head">
           <div>
-            <h2 className="db-header-title">Dashboard</h2>
-            <p className="db-header-sub">Welcome back, <span>{admin?.username}</span></p>
-          </div>
-          <div className="db-header-right">
-            <span className="db-badge"><i className="bi bi-circle-fill" /> Live</span>
-          </div>
-        </header>
-
-        {/* Stats cards */}
-        <div className="db-stats">
-          <div className="db-stat-card">
-            <div className="db-stat-icon db-si-users"><i className="bi bi-people-fill" /></div>
-            <div>
-              <p className="db-stat-label">Total Users</p>
-              <p className="db-stat-val">{stats?.totalUsers ?? '—'}</p>
-            </div>
-          </div>
-          <div className="db-stat-card">
-            <div className="db-stat-icon db-si-active"><i className="bi bi-person-check-fill" /></div>
-            <div>
-              <p className="db-stat-label">Active Users</p>
-              <p className="db-stat-val">{stats?.activeUsers ?? '—'}</p>
-            </div>
-          </div>
-          <div className="db-stat-card">
-            <div className="db-stat-icon db-si-bets"><i className="bi bi-bar-chart-fill" /></div>
-            <div>
-              <p className="db-stat-label">Total Bets</p>
-              <p className="db-stat-val">{stats?.totalBets ?? '—'}</p>
-            </div>
-          </div>
-          <div className="db-stat-card">
-            <div className="db-stat-icon db-si-rev"><i className="bi bi-cash-stack" /></div>
-            <div>
-              <p className="db-stat-label">Revenue</p>
-              <p className="db-stat-val">₨ {stats?.revenue ?? '0'}</p>
-            </div>
+            <h2 className="db-title">Dashboard</h2>
+            <p className="db-sub">Welcome back, <span className="db-uname">{admin?.username}</span></p>
           </div>
         </div>
 
-        {/* Info section */}
+        {/* stats */}
+        <div className="db-stats">
+          {[
+            { label:'Total Users',   val: stats?.totalUsers  ?? '0', icon:'bi-people-fill',        cls:'s-purple' },
+            { label:'Active Users',  val: stats?.activeUsers ?? '0', icon:'bi-person-check-fill',  cls:'s-green'  },
+            { label:'Total Bets',    val: stats?.totalBets   ?? '0', icon:'bi-bar-chart-fill',     cls:'s-gold'   },
+            { label:'Revenue',       val: `₨ ${stats?.revenue ?? '0'}`, icon:'bi-cash-stack',     cls:'s-mag'    },
+          ].map((s,i) => (
+            <div className="db-stat-card" key={i}>
+              <div className={`db-stat-icon ${s.cls}`}><i className={`bi ${s.icon}`} /></div>
+              <div>
+                <p className="db-stat-label">{s.label}</p>
+                <p className="db-stat-val">{s.val}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* info row */}
         <div className="db-info-row">
-          <div className="db-info-card">
-            <h3 className="db-info-title"><i className="bi bi-person-badge-fill" /> Admin Info</h3>
+          <div className="db-card">
+            <h3 className="db-card-title"><i className="bi bi-person-badge-fill" /> Account Info</h3>
             <div className="db-info-list">
-              <div className="db-info-item">
-                <span>Username</span>
-                <strong>{admin?.username}</strong>
-              </div>
-              <div className="db-info-item">
-                <span>Role</span>
-                <strong className="db-gold">{admin?.role}</strong>
-              </div>
-              <div className="db-info-item">
-                <span>Last Login</span>
-                <strong>{admin?.lastLogin ? new Date(admin.lastLogin).toLocaleString() : '—'}</strong>
-              </div>
-              <div className="db-info-item">
-                <span>Account Created</span>
-                <strong>{admin?.createdAt ? new Date(admin.createdAt).toLocaleDateString() : '—'}</strong>
-              </div>
+              {[
+                { label:'Username',  val: admin?.username },
+                { label:'Role',      val: 'Owner', gold: true },
+                { label:'Last Login',val: admin?.lastLogin ? new Date(admin.lastLogin).toLocaleString() : '—' },
+                { label:'Created',   val: admin?.createdAt ? new Date(admin.createdAt).toLocaleDateString() : '—' },
+              ].map((row,i) => (
+                <div className="db-info-item" key={i}>
+                  <span>{row.label}</span>
+                  <strong className={row.gold ? 'db-gold' : ''}>{row.val}</strong>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="db-info-card db-coming-card">
-            <h3 className="db-info-title"><i className="bi bi-clock-history" /> Coming Soon</h3>
-            <ul className="db-coming-list">
-              <li><i className="bi bi-check2-circle" /> User Management</li>
-              <li><i className="bi bi-check2-circle" /> Bet History</li>
-              <li><i className="bi bi-check2-circle" /> Live Odds Control</li>
-              <li><i className="bi bi-check2-circle" /> Withdrawal Requests</li>
-              <li><i className="bi bi-check2-circle" /> Reports & Analytics</li>
+          <div className="db-card db-card-soon">
+            <h3 className="db-card-title"><i className="bi bi-clock-history" /> Coming Soon</h3>
+            <ul className="db-soon-list">
+              {['User Management','Bet History','Live Odds Control','Withdrawal Requests','Reports & Analytics'].map((item,i) => (
+                <li key={i}><i className="bi bi-check2-circle" />{item}</li>
+              ))}
             </ul>
           </div>
         </div>
 
-      </main>
-
-      {/* Change Password Modal */}
-      {showCP && <ChangePassword onClose={() => setShowCP(false)} />}
-    </div>
+      </div>
+    </AdminLayout>
   )
 }

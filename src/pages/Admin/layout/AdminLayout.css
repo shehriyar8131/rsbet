@@ -1,0 +1,179 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+:root{--gold:#ffd700;--gold2:#ffb300;--purple:#9d4eff;--mag:#e040fb;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:none;}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+
+/* ── wrap ── */
+.al-wrap {
+  min-height:100vh; display:flex; flex-direction:column;
+  background:radial-gradient(ellipse 90% 80% at 30% 20%,#14003a 0%,#08001a 55%,#050010 100%);
+}
+
+/* ════════════════════════════════════
+   HEADER
+════════════════════════════════════ */
+.al-header {
+  position: sticky; top: 0; z-index: 100;
+  height: 64px;
+  display: flex; align-items: center;
+  padding: 0 24px;
+  gap: 0;
+  background: rgba(5,0,15,.92);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border-bottom: 1px solid rgba(255,212,0,.15);
+  box-shadow: 0 2px 30px rgba(0,0,0,.5), 0 1px 0 rgba(255,215,0,.08) inset;
+}
+
+/* ── brand (left) ── */
+.al-header-brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; flex-shrink: 0;
+  margin-right: 32px;
+}
+.al-header-logo {
+  width: 36px; height: 36px; object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255,215,0,.6));
+  animation: pulse 3.5s ease-in-out infinite;
+}
+.al-header-name { font-size: 1.1rem; font-weight: 900; letter-spacing: .5px; line-height: 1; }
+.ahn-rs  { color: #fff; }
+.ahn-bet { color: #e8d8ff; }
+.ahn-exch {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* ── nav (center) ── */
+.al-header-nav {
+  display: flex; align-items: center; gap: 2px; flex: 1;
+}
+.al-nav-link {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: .8rem; font-weight: 500;
+  color: rgba(200,175,255,.5);
+  text-decoration: none;
+  transition: color .2s, background .2s;
+  white-space: nowrap;
+}
+.al-nav-link i { font-size: .9rem; }
+.al-nav-link:hover { color: rgba(200,175,255,.9); background: rgba(157,78,255,.1); }
+.al-nav-active {
+  color: var(--gold) !important;
+  background: rgba(255,215,0,.08) !important;
+  font-weight: 600;
+}
+.al-nav-active i { color: var(--gold); }
+
+/* ── right — user button ── */
+.al-header-right { position: relative; flex-shrink: 0; }
+
+.al-user-btn {
+  display: flex; align-items: center; gap: 10px;
+  background: none; border: none; cursor: pointer;
+  padding: 6px 10px; border-radius: 12px;
+  transition: background .2s;
+}
+.al-user-btn:hover { background: rgba(157,78,255,.12); }
+
+.al-avatar {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(157,78,255,.35), rgba(255,215,0,.2));
+  border: 1px solid rgba(255,215,0,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: var(--gold);
+}
+.al-user-info { display: flex; flex-direction: column; align-items: flex-start; }
+.al-uname { font-size: .82rem; font-weight: 700; color: #fff; line-height: 1.2; }
+.al-urole { font-size: .62rem; font-weight: 500; color: var(--gold); letter-spacing: .5px; text-transform: uppercase; }
+
+.al-chevron { font-size: .7rem; color: rgba(200,175,255,.4); transition: transform .25s; }
+.al-chev-open { transform: rotate(180deg); }
+
+/* ════════════════════════════════════
+   DROPDOWN  — feels like inline part of header
+════════════════════════════════════ */
+.al-drop {
+  position: absolute; top: calc(100% + 10px); right: 0;
+  min-width: 210px;
+  background: rgba(5,0,15,.97);
+  backdrop-filter: blur(24px) saturate(2);
+  -webkit-backdrop-filter: blur(24px) saturate(2);
+  border: 1px solid rgba(255,212,0,.18);
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.7),
+    0 0 0 1px rgba(157,78,255,.1),
+    0 0 30px rgba(123,47,255,.15);
+  animation: fadeDown .22s cubic-bezier(.22,1,.36,1);
+}
+
+/* user info at top of dropdown */
+.al-drop-info {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 10px 12px;
+}
+.al-drop-avatar {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(157,78,255,.4), rgba(255,215,0,.2));
+  border: 1px solid rgba(255,215,0,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; color: var(--gold);
+}
+.al-drop-name {
+  font-size: .84rem; font-weight: 700; color: #fff; line-height: 1.2;
+}
+.al-drop-role {
+  font-size: .65rem; font-weight: 600; color: var(--gold);
+  letter-spacing: .5px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 4px;
+  margin-top: 2px;
+}
+.al-drop-role i { font-size: .7rem; }
+
+.al-drop-divider {
+  height: 1px; margin: 4px 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,215,0,.18), transparent);
+}
+
+/* dropdown items — plain text links, no box */
+.al-drop-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: .82rem; font-weight: 500;
+  color: rgba(200,175,255,.65);
+  text-decoration: none; background: none; border: none; cursor: pointer;
+  transition: color .18s, background .18s;
+  text-align: left;
+}
+.al-drop-item i { font-size: .95rem; width: 16px; text-align: center; color: rgba(157,78,255,.7); transition: color .18s; }
+.al-drop-item:hover { color: #fff; background: rgba(157,78,255,.12); }
+.al-drop-item:hover i { color: var(--gold); }
+
+.al-drop-logout { color: rgba(255,100,100,.65) !important; }
+.al-drop-logout i { color: rgba(255,100,100,.6) !important; }
+.al-drop-logout:hover { color: #ff6b6b !important; background: rgba(255,80,80,.1) !important; }
+.al-drop-logout:hover i { color: #ff6b6b !important; }
+
+/* ════════════════════════════════════
+   CONTENT AREA
+════════════════════════════════════ */
+.al-content {
+  flex: 1; padding: 28px 28px 24px;
+  overflow-y: auto;
+}
+
+@media(max-width:768px) {
+  .al-header { padding: 0 14px; gap: 0; }
+  .al-header-nav { display: none; }
+  .al-header-brand { margin-right: 0; flex: 1; }
+  .al-header-name { font-size: .95rem; }
+  .al-user-info { display: none; }
+  .al-content { padding: 20px 14px; }
+}
