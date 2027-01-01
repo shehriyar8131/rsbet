@@ -1,8 +1,24 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import bgImg from '../../assets/bg.png'
 import './Login.css'
+
+/* ── custom toast helper ── */
+const showToast = (type, title, msg, icon) => {
+  toast.custom((t) => (
+    <div className={`xt ${type} ${t.visible ? 'xt-in' : 'xt-out'}`}>
+      <span className="xt-icon"><i className={`bi ${icon}`} /></span>
+      <div className="xt-body">
+        <p className="xt-title">{title}</p>
+        <p className="xt-msg">{msg}</p>
+      </div>
+      <button className="xt-close" onClick={() => toast.dismiss(t.id)}>
+        <i className="bi bi-x" />
+      </button>
+    </div>
+  ), { duration: 4500 })
+}
 
 /* ── Particles ── */
 function Particles() {
@@ -21,7 +37,7 @@ function Particles() {
       dx: (Math.random() - 0.5) * 0.35,
       dy: (Math.random() - 0.5) * 0.35,
       color: Math.random() > 0.5 ? '#ffd700' : '#9d4eff',
-      a: Math.random() * 0.6 + 0.2,
+      a: Math.random() * 0.5 + 0.2,
     }))
     const draw = () => {
       ctx.clearRect(0, 0, c.width, c.height)
@@ -46,50 +62,19 @@ function Particles() {
   return <canvas ref={canvas} className="lp-particles" />
 }
 
-/* ── Loader ── */
-function Loader() {
-  return (
-    <div className="ld">
-      <Particles />
-      <div className="ld-orb ld-orb1" /><div className="ld-orb ld-orb2" />
-      <div className="ld-box">
-        <div className="ld-rings">
-          <div className="ld-r1" /><div className="ld-r2" /><div className="ld-r3" />
-          <img src="/favico.png" className="ld-logo" alt="" />
-        </div>
-        <p className="ld-brand">
-          <span className="lb-rs">Rs</span>
-          <span className="lb-bet">Bet</span>
-          <span className="lb-exch">Exch</span>
-        </p>
-        <p className="ld-slogan">Pakistan's No.1 Betting Exchange</p>
-        <div className="ld-track"><div className="ld-fill" /></div>
-        <p className="ld-txt">Loading<span className="ld-d"><b>.</b><b>.</b><b>.</b></span></p>
-      </div>
-    </div>
-  )
-}
-
 /* ── Login Page ── */
 export default function Login() {
   const navigate                = useNavigate()
-  const [loading, setLoading]   = useState(true)
   const [showPass, setShowPass] = useState(false)
   const [user, setUser]         = useState('')
   const [pass, setPass]         = useState('')
   const [busy, setBusy]         = useState(false)
-
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 3200)
-    return () => clearTimeout(t)
-  }, [])
 
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
 
     try {
-      // Try admin login first
       const res  = await fetch('/api/auth/login', {
         method:      'POST',
         headers:     { 'Content-Type': 'application/json' },
@@ -99,32 +84,25 @@ export default function Login() {
       const data = await res.json()
 
       if (res.ok && data.success) {
-        // ── Admin credentials matched ──
         localStorage.setItem('adminToken', data.token)
-        toast.success(`Welcome back, ${data.admin.username}!`)
-        navigate('/admin/dashboard')
+        showToast('xt-success', 'Login Successful!',
+          `Welcome back, ${data.admin.username}!`, 'bi-check-circle-fill')
+        setTimeout(() => navigate('/admin/dashboard'), 1000)
         return
       }
-    } catch {
-      // backend unreachable — fall through to coming soon
-    }
 
-    // ── Not admin — show Coming Soon ──
-    await new Promise(r => setTimeout(r, 800))
-    toast.custom((t) => (
-      <div className={`cs-toast ${t.visible ? 'cs-in' : 'cs-out'}`}>
-        <div className="cs-icon"><i className="bi bi-clock-history" /></div>
-        <div className="cs-body">
-          <p className="cs-title">Coming Soon!</p>
-          <p className="cs-msg">We're working on something amazing. Stay tuned!</p>
-        </div>
-      </div>
-    ), { duration: 4000 })
+      // Wrong credentials
+      showToast('xt-error', 'Invalid Credentials',
+        'Username or password is incorrect. Please try again.', 'bi-x-circle-fill')
+
+    } catch {
+      // Not admin — show Coming Soon
+      showToast('xt-info', 'Coming Soon!',
+        "We're working on something amazing. Stay tuned!", 'bi-clock-history')
+    }
 
     setBusy(false)
   }
-
-  if (loading) return <Loader />
 
   return (
     <div className="lp" style={{ backgroundImage: `url(${bgImg})` }}>
@@ -154,10 +132,9 @@ export default function Login() {
           <span className="br-exch">Exch</span>
         </h1>
         <p className="brand-sub">✦ Pakistan's No.1 Betting Exchange ✦</p>
-
         <div className="div-line" />
 
-        {/* form — single clean form, no toggle */}
+        {/* form */}
         <form onSubmit={submit} autoComplete="off" className="lp-form">
 
           <div className="field">
@@ -183,12 +160,8 @@ export default function Login() {
               onChange={e => setPass(e.target.value)}
               required
             />
-            <button
-              type="button"
-              className="feye"
-              onClick={() => setShowPass(p => !p)}
-              tabIndex={-1}
-            >
+            <button type="button" className="feye"
+              onClick={() => setShowPass(p => !p)} tabIndex={-1}>
               <i className={`bi ${showPass ? 'bi-eye-slash-fill' : 'bi-eye-fill'}`} />
             </button>
           </div>
