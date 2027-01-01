@@ -1,7 +1,7 @@
-const User = require('../models/User')
-const { ALLOWED_CHILDREN } = require('../models/User')
+const User                      = require('../models/User')
+const { ALLOWED_CHILDREN }      = require('../models/User')
 
-/* ── POST /api/users  — create user ── */
+/* ── POST /api/users ── */
 const createUser = async (req, res) => {
   try {
     const {
@@ -11,33 +11,27 @@ const createUser = async (req, res) => {
       cash, credit, share,
     } = req.body
 
-    if (!username || !password) {
-      return res.status(400).json({ success: false, message: 'Username and password required' })
-    }
+    if (!username || !password)
+      return res.status(400).json({ success:false, message:'Username and password required' })
 
-    /* ── hierarchy check ──
-       req.admin is set by protect middleware (owner / top-level admin).
-       For now all top-level admins act as 'owner'.
-       Later when sub-users create users, req.user will carry their type.         */
-    const creatorType  = req.admin?.role === 'owner' ? 'owner' : 'owner' // extend later
+    /* creator type — admin model carries .type (default 'owner') */
+    const creatorType  = req.admin?.type || 'owner'
     const allowedTypes = ALLOWED_CHILDREN[creatorType] || []
 
-    if (type && !allowedTypes.includes(type)) {
+    if (!allowedTypes.includes(type || 'bettor'))
       return res.status(400).json({
         success : false,
         message : `As "${creatorType}" you can only create: ${allowedTypes.join(', ')}`,
       })
-    }
 
     const exists = await User.findOne({ username: username.toLowerCase() })
-    if (exists) {
-      return res.status(400).json({ success: false, message: 'Username already taken' })
-    }
+    if (exists)
+      return res.status(400).json({ success:false, message:'Username already taken' })
 
     const user = await User.create({
       username, password,
       type           : type || 'bettor',
-      isActive       : isActive !== undefined ? isActive : true,
+      isActive       : isActive       !== undefined ? isActive       : true,
       bettingAllowed : bettingAllowed !== undefined ? bettingAllowed : true,
       phone, reference, note,
       cash           : cash   || 0,
@@ -46,94 +40,79 @@ const createUser = async (req, res) => {
       createdByAdmin : req.admin._id,
     })
 
-    res.status(201).json({
-      success: true,
-      user: {
-        _id            : user._id,
-        username       : user.username,
-        type           : user.type,
-        isActive       : user.isActive,
-        bettingAllowed : user.bettingAllowed,
-        cash           : user.cash,
-        credit         : user.credit,
-        share          : user.share,
-        exposure       : user.exposure,
-        phone          : user.phone,
-        reference      : user.reference,
-        createdAt      : user.createdAt,
-        lastLogin      : user.lastLogin,
-      },
-    })
+    res.status(201).json({ success:true, user })
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message })
+    res.status(500).json({ success:false, message:err.message })
   }
 }
 
-/* ── GET /api/users  — list all users ── */
+/* ── GET /api/users ── */
 const getUsers = async (req, res) => {
   try {
-    const users = await User.find({ createdBy: req.admin._id })
+    const users = await User
+      .find({ createdByAdmin: req.admin._id })
       .select('-password')
       .sort({ createdAt: -1 })
-
-    res.status(200).json({ success: true, users })
+    res.status(200).json({ success:true, users })
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message })
+    res.status(500).json({ success:false, message:err.message })
   }
 }
 
 /* ── GET /api/users/:id ── */
 const getUser = async (req, res) => {
   try {
-    const user = await User.findOne({ _id: req.params.id, createdBy: req.admin._id }).select('-password')
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' })
-    res.status(200).json({ success: true, user })
+    const user = await User
+      .findOne({ _id:req.params.id, createdByAdmin:req.admin._id })
+      .select('-password')
+    if (!user) return res.status(404).json({ success:false, message:'User not found' })
+    res.status(200).json({ success:true, user })
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message })
+    res.status(500).json({ success:false, message:err.message })
   }
 }
 
 /* ── PUT /api/users/:id/toggle-status ── */
 const toggleStatus = async (req, res) => {
   try {
-    const user = await User.findOne({ _id: req.params.id, createdBy: req.admin._id })
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' })
+    const user = await User.findOne({ _id:req.params.id, createdByAdmin:req.admin._id })
+    if (!user) return res.status(404).json({ success:false, message:'User not found' })
     user.isActive = !user.isActive
     await user.save()
-    res.status(200).json({ success: true, isActive: user.isActive })
+    res.status(200).json({ success:true, isActive:user.isActive })
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message })
+    res.status(500).json({ success:false, message:err.message })
   }
 }
 
-/* ── PUT /api/users/:id  — update user ── */
+/* ── PUT /api/users/:id ── */
 const updateUser = async (req, res) => {
   try {
-    const user = await User.findOne({ _id: req.params.id, createdBy: req.admin._id })
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' })
+    const user = await User.findOne({ _id:req.params.id, createdByAdmin:req.admin._id })
+    if (!user) return res.status(404).json({ success:false, message:'User not found' })
 
     const { username, type, credit, share, status } = req.body
-    if (username) user.username = username.toLowerCase().trim()
-    if (type)     user.type     = type
-    if (credit !== undefined) user.credit = Number(credit)
-    if (share  !== undefined) user.share  = Number(share)
-    if (status) user.isActive = status === 'active'
+    if (username)            user.username = username.toLowerCase().trim()
+    if (type)                user.type     = type
+    if (credit !== undefined) user.credit  = Number(credit)
+    if (share  !== undefined) user.share   = Number(share)
+    if (status)              user.isActive = status === 'active'
 
     await user.save()
-    res.status(200).json({ success: true, user })
+    res.status(200).json({ success:true, user })
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message })
+    res.status(500).json({ success:false, message:err.message })
   }
 }
 
 /* ── DELETE /api/users/:id ── */
 const deleteUser = async (req, res) => {
   try {
-    const user = await User.findOneAndDelete({ _id: req.params.id, createdBy: req.admin._id })
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' })
-    res.status(200).json({ success: true, message: 'User deleted' })
+    const user = await User.findOneAndDelete({ _id:req.params.id, createdByAdmin:req.admin._id })
+    if (!user) return res.status(404).json({ success:false, message:'User not found' })
+    res.status(200).json({ success:true, message:'User deleted' })
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message })
+    res.status(500).json({ success:false, message:err.message })
   }
 }
 

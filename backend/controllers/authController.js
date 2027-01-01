@@ -45,6 +45,7 @@ const login = async (req, res) => {
         id       : admin._id,
         username : admin.username,
         role     : admin.role,
+        type     : admin.type || 'owner',
         lastLogin: admin.lastLogin,
       },
     })
@@ -120,9 +121,10 @@ const getMe = async (req, res) => {
   res.status(200).json({
     success: true,
     admin: {
-      id:        req.admin._id,
-      username:  req.admin.username,
-      role:      req.admin.role,
+      id       : req.admin._id,
+      username : req.admin.username,
+      role     : req.admin.role,
+      type     : req.admin.type || 'owner',
       lastLogin: req.admin.lastLogin,
       createdAt: req.admin.createdAt,
     },

@@ -5,22 +5,39 @@ import AdminLayout from '../layout/AdminLayout'
 import './CreateUser.css'
 
 /* ─────────────────────────────────────────────────────
-   Full hierarchy — same order as backend
+   Hierarchy map — mirrors backend exactly
 ───────────────────────────────────────────────────── */
-const ALL_TYPES = [
-  { val:'sub-owner',     label:'Sub-Owner'     },
-  { val:'super-company', label:'Super Company' },
-  { val:'company',       label:'Company'       },
-  { val:'super-admin',   label:'Super Admin'   },
-  { val:'admin',         label:'Admin'         },
-  { val:'super-partner', label:'Super Partner' },
-  { val:'partner',       label:'Partner'       },
-  { val:'sub-partner',   label:'Sub-Partner'   },
-  { val:'super-master',  label:'Super Master'  },
-  { val:'master',        label:'Master'        },
-  { val:'agent',         label:'Agent'         },
-  { val:'bettor',        label:'Bettor'        },
-]
+const TYPE_LABELS = {
+  'owner'         : 'Owner',
+  'sub-owner'     : 'Sub-Owner',
+  'super-company' : 'Super Company',
+  'company'       : 'Company',
+  'super-admin'   : 'Super Admin',
+  'admin'         : 'Admin',
+  'super-partner' : 'Super Partner',
+  'partner'       : 'Partner',
+  'sub-partner'   : 'Sub-Partner',
+  'super-master'  : 'Super Master',
+  'master'        : 'Master',
+  'agent'         : 'Agent',
+  'bettor'        : 'Bettor',
+}
+
+const ALLOWED_CHILDREN = {
+  'owner'         : ['sub-owner',     'bettor'],
+  'sub-owner'     : ['super-company', 'bettor'],
+  'super-company' : ['company',       'bettor'],
+  'company'       : ['super-admin',   'bettor'],
+  'super-admin'   : ['admin',         'bettor'],
+  'admin'         : ['super-partner', 'bettor'],
+  'super-partner' : ['partner',       'bettor'],
+  'partner'       : ['sub-partner',   'bettor'],
+  'sub-partner'   : ['super-master',  'bettor'],
+  'super-master'  : ['master',        'bettor'],
+  'master'        : ['agent',         'bettor'],
+  'agent'         : ['bettor'],
+  'bettor'        : [],
+}
 const genPass = () => {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$'
   return Array.from({ length: 10 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
@@ -45,13 +62,23 @@ export default function CreateUser() {
   const token = localStorage.getItem('adminToken')
   const set   = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
+  /* types this admin can create */
+  const creatorType  = admin?.type || 'owner'
+  const allowedTypes = (ALLOWED_CHILDREN[creatorType] || []).map(val => ({
+    val, label: TYPE_LABELS[val] || val,
+  }))
+
   useEffect(() => {
     if (!token) { navigate('/User/Login'); return }
     fetch('/api/auth/me', {
       headers: { Authorization: `Bearer ${token}` }, credentials: 'include',
     }).then(r => r.json()).then(d => {
-      if (d.success) setAdmin(d.admin)
-      else navigate('/User/Login')
+      if (d.success) {
+        setAdmin(d.admin)
+        /* set default type to first allowed child */
+        const firstAllowed = ALLOWED_CHILDREN[d.admin?.type || 'owner']?.[0] || 'bettor'
+        setForm(f => ({ ...f, type: firstAllowed }))
+      } else navigate('/User/Login')
     }).catch(() => navigate('/User/Login'))
   }, [])
 
@@ -108,6 +135,9 @@ export default function CreateUser() {
           </div>
           <h2 className="cu-title">
             Create New User under <em>{cap(admin?.username)}</em>
+            {admin?.type && (
+              <span className="cu-creator-type"> ({TYPE_LABELS[admin.type] || admin.type})</span>
+            )}
           </h2>
         </div>
 
@@ -157,25 +187,31 @@ export default function CreateUser() {
               </div>
             </div>
 
-            {/* TYPE — radio buttons */}
+            {/* TYPE */}
             <div className="cu-row-item">
               <label className="cu-lbl">Type</label>
               <div className="cu-field-wrap">
-                <div className="cu-radio-group">
-                  {ALL_TYPES.map(opt => (
-                    <label key={opt.val} className={`cu-radio ${form.type === opt.val ? 'cu-radio--on' : ''}`}>
-                      <span className={`cu-radio-dot ${form.type === opt.val ? 'cu-radio-dot--on' : ''}`} />
-                      <input
-                        type="radio"
-                        name="type"
-                        value={opt.val}
-                        checked={form.type === opt.val}
-                        onChange={() => set('type', opt.val)}
-                      />
-                      {opt.label}
-                    </label>
-                  ))}
-                </div>
+                {allowedTypes.length === 0 ? (
+                  <p style={{color:'rgba(200,175,255,.4)',fontSize:'.8rem'}}>
+                    You cannot create sub-users (Bettor is the lowest level).
+                  </p>
+                ) : (
+                  <div className="cu-radio-group">
+                    {allowedTypes.map(opt => (
+                      <label key={opt.val} className={`cu-radio ${form.type === opt.val ? 'cu-radio--on' : ''}`}>
+                        <span className={`cu-radio-dot ${form.type === opt.val ? 'cu-radio-dot--on' : ''}`} />
+                        <input
+                          type="radio"
+                          name="type"
+                          value={opt.val}
+                          checked={form.type === opt.val}
+                          onChange={() => set('type', opt.val)}
+                        />
+                        {opt.label}
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
