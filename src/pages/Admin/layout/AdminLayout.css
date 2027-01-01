@@ -38,7 +38,7 @@ body { font-family:'Poppins',sans-serif; }
   filter: drop-shadow(0 0 7px rgba(255,215,0,.55));
   animation: pulse 3.5s ease-in-out infinite;
 }
-.al-brand-txt { font-size: 1.1rem; font-weight: 900; letter-spacing: .5px; line-height: 1; }
+.al-brand-txt { font-size: 1.1rem; font-weight: 900; letter-spacing: 0; line-height: 1; }
 .al-b1 { color: #fff; }
 .al-b2 { color: #ddd4ff; }
 .al-b3 {
