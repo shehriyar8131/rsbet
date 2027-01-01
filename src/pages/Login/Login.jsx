@@ -75,30 +75,54 @@ export default function Login() {
     setBusy(true)
 
     try {
-      const res  = await fetch('/api/auth/login', {
-        method:      'POST',
-        headers:     { 'Content-Type': 'application/json' },
+      /* ── Step 1: try Admin login ── */
+      const adminRes  = await fetch('/api/auth/login', {
+        method     : 'POST',
+        headers    : { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body:        JSON.stringify({ username: user, password: pass }),
+        body       : JSON.stringify({ username: user, password: pass }),
       })
-      const data = await res.json()
+      const adminData = await adminRes.json()
 
-      if (res.ok && data.success) {
-        localStorage.setItem('adminToken', data.token)
+      if (adminRes.ok && adminData.success) {
+        localStorage.setItem('adminToken', adminData.token)
         showToast('xt-success', 'Login Successful!',
-          `Welcome back, ${data.admin.username}!`, 'bi-check-circle-fill')
-        setTimeout(() => navigate('/admin/dashboard'), 1000)
+          `Welcome back, ${adminData.admin.username}!`, 'bi-check-circle-fill')
+        setTimeout(() => navigate('/Admin/Dashboard'), 1000)
         return
       }
 
-      // Wrong credentials
-      showToast('xt-error', 'Invalid Credentials',
-        'Username or password is incorrect. Please try again.', 'bi-x-circle-fill')
+      /* ── Step 2: try User (bettor) login ── */
+      const userRes  = await fetch('/api/auth/user-login', {
+        method     : 'POST',
+        headers    : { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body       : JSON.stringify({ username: user, password: pass }),
+      })
+      const userData = await userRes.json()
+
+      if (userRes.ok && userData.success) {
+        localStorage.setItem('userToken', userData.token)
+        showToast('xt-success', 'Login Successful!',
+          `Welcome, ${userData.user.username}!`, 'bi-check-circle-fill')
+        setTimeout(() => navigate('/User/Dashboard'), 1000)
+        return
+      }
+
+      /* ── Both failed ── */
+      const msg = userData.message || adminData.message || 'Invalid credentials'
+
+      if (msg.toLowerCase().includes('deactivat')) {
+        showToast('xt-error', 'Account Deactivated',
+          'Your account has been deactivated. Contact your admin.', 'bi-slash-circle-fill')
+      } else {
+        showToast('xt-error', 'Invalid Credentials',
+          'Username or password is incorrect. Please try again.', 'bi-x-circle-fill')
+      }
 
     } catch {
-      // Not admin — show Coming Soon
-      showToast('xt-info', 'Coming Soon!',
-        "We're working on something amazing. Stay tuned!", 'bi-clock-history')
+      showToast('xt-error', 'Connection Error',
+        'Could not reach server. Please try again.', 'bi-wifi-off')
     }
 
     setBusy(false)

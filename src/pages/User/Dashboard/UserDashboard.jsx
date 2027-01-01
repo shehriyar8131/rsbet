@@ -10,11 +10,25 @@ export default function UserDashboard() {
 
   useEffect(() => {
     if (!token) { navigate('/User/Login'); return }
-    // fetch user info — placeholder
-    setUser({ username: 'User', balance: 0, credit: 0, status: 'active', bettingAllowed: true })
+    fetchMe()
   }, [])
 
-  const logout = () => {
+  const fetchMe = async () => {
+    try {
+      const res  = await fetch('/api/auth/user-me', {
+        headers    : { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message)
+      setUser(data.user)
+    } catch {
+      localStorage.removeItem('userToken')
+      navigate('/User/Login')
+    }
+  }
+
+  const logout = async () => {
     localStorage.removeItem('userToken')
     toast.success('Logged out')
     navigate('/User/Login')
@@ -60,7 +74,7 @@ export default function UserDashboard() {
             <div className="ud-card-icon"><i className="bi bi-cash-stack" /></div>
             <div>
               <p className="ud-card-lbl">Balance</p>
-              <p className="ud-card-val">₨ {user?.balance?.toLocaleString() || '0'}</p>
+              <p className="ud-card-val">₨ {(user?.cash ?? user?.balance ?? 0).toLocaleString()}</p>
             </div>
           </div>
           <div className="ud-card ud-card--purple">
@@ -74,7 +88,7 @@ export default function UserDashboard() {
             <div className="ud-card-icon"><i className="bi bi-shield-fill-check" /></div>
             <div>
               <p className="ud-card-lbl">Status</p>
-              <p className="ud-card-val ud-status--active">Active</p>
+              <p className="ud-card-val ud-status--active">{user?.isActive ? 'Active' : 'Inactive'}</p>
             </div>
           </div>
           <div className="ud-card ud-card--mag">
