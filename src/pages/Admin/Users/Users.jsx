@@ -24,7 +24,18 @@ export default function Users() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.message)
       setAdmin(data.admin)
+      fetchUsers()
     } catch { navigate('/User/Login') }
+  }
+
+  const fetchUsers = async () => {
+    try {
+      const res  = await fetch('/api/users', {
+        headers: { Authorization: `Bearer ${token}` }, credentials: 'include',
+      })
+      const data = await res.json()
+      if (res.ok) setUsers(data.users || [])
+    } catch {}
   }
 
   const filtered = users.filter(u =>
