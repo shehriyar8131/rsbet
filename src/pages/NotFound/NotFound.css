@@ -1,0 +1,188 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap');
+
+:root {
+  --gold:   #ffd700;
+  --purple: #9d4eff;
+  --mag:    #e040fb;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Poppins', sans-serif; }
+
+@keyframes floatY  { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-14px);} }
+@keyframes fadeUp  { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:none;} }
+@keyframes pulse   { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+@keyframes glitch1 {
+  0%,100%{ clip-path:inset(0 0 95% 0); transform:translate(-3px,0); }
+  20%    { clip-path:inset(30% 0 50% 0); transform:translate(3px,0); }
+  40%    { clip-path:inset(60% 0 20% 0); transform:translate(-2px,0); }
+  60%    { clip-path:inset(10% 0 80% 0); transform:translate(2px,0); }
+  80%    { clip-path:inset(80% 0 5%  0); transform:translate(-3px,0); }
+}
+@keyframes spin { to{transform:rotate(360deg);} }
+@keyframes btnShine { from{left:-100%} to{left:170%} }
+
+.nf {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 24px 16px;
+  background: radial-gradient(ellipse 90% 80% at 50% 35%,
+    #1a0048 0%, #0b001e 55%, #07000f 100%);
+}
+
+/* ambient orbs */
+.nf-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); pointer-events: none;
+}
+.nf-orb1 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(157,78,255,.38), transparent 70%);
+  top: -80px; left: -60px;
+  animation: floatY 11s ease-in-out infinite;
+}
+.nf-orb2 {
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(255,215,0,.25), transparent 70%);
+  bottom: -60px; right: -50px;
+  animation: floatY 14s 2s ease-in-out infinite;
+}
+.nf-orb3 {
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(224,64,251,.22), transparent 70%);
+  top: 40%; left: -60px;
+  animation: floatY 9s 1s ease-in-out infinite;
+}
+
+/* card box */
+.nf-box {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 20px; text-align: center;
+  padding: 48px 40px;
+  border-radius: 26px;
+  background: rgba(8,1,22,.45);
+  backdrop-filter: blur(26px) saturate(2);
+  -webkit-backdrop-filter: blur(26px) saturate(2);
+  border: 1px solid rgba(255,212,0,.18);
+  box-shadow:
+    0 0 0 1px rgba(157,78,255,.12),
+    0 30px 80px rgba(0,0,0,.7),
+    0 0 60px rgba(123,47,255,.16),
+    inset 0 1.5px 0 rgba(255,215,0,.14);
+  animation: fadeUp .7s cubic-bezier(.22,1,.36,1) both;
+  max-width: 460px; width: 100%;
+}
+
+.nf-logo {
+  width: 80px; height: 80px; object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(255,212,0,.8)) drop-shadow(0 0 24px rgba(157,78,255,.6));
+  animation: pulse 3.5s ease-in-out infinite;
+}
+
+/* 404 big number */
+.nf-code {
+  display: flex; align-items: center; gap: 4px;
+  line-height: 1;
+}
+.nf-4a, .nf-4b, .nf-0 {
+  font-size: clamp(5rem, 18vw, 8rem);
+  font-weight: 900; letter-spacing: -4px;
+  position: relative;
+}
+.nf-4a, .nf-4b {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold) 50%, #ff8c00 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 16px rgba(255,215,0,.5));
+}
+.nf-0 {
+  background: linear-gradient(135deg, var(--purple) 0%, var(--mag) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 16px rgba(157,78,255,.5));
+  /* glitch effect */
+  animation: floatY 4s ease-in-out infinite;
+}
+/* glitch pseudo layers */
+.nf-0::before, .nf-0::after {
+  content: '0';
+  position: absolute; inset: 0;
+  background: inherit;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.nf-0::before {
+  color: var(--mag); left: 2px;
+  animation: glitch1 3s 1s infinite;
+  opacity: .7;
+}
+.nf-0::after {
+  color: var(--gold); left: -2px;
+  animation: glitch1 3s 1.5s infinite;
+  opacity: .5;
+}
+
+/* divider */
+.nf-line {
+  width: 80%; height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(255,215,0,.45) 20%,
+    rgba(224,64,251,.35) 50%,
+    rgba(255,215,0,.45) 80%, transparent);
+  box-shadow: 0 0 8px rgba(255,215,0,.2);
+}
+
+.nf-title {
+  font-size: 1.4rem; font-weight: 800;
+  background: linear-gradient(90deg, #fff 0%, #d4c0ff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: .5px;
+}
+
+.nf-msg {
+  font-size: .82rem; font-weight: 400;
+  color: rgba(210,185,255,.45); line-height: 1.6;
+  max-width: 300px;
+}
+
+/* back button */
+.nf-btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 32px;
+  border-radius: 13px; text-decoration: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: .85rem; font-weight: 800;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  color: #0a0018;
+  background: linear-gradient(110deg,
+    var(--gold) 0%, var(--gold2, #ffb300) 30%,
+    #ff8c00 55%, var(--mag) 78%, var(--purple) 100%);
+  background-size: 220% 100%;
+  box-shadow:
+    0 0 0 1.5px rgba(255,215,0,.35),
+    0 6px 26px rgba(255,185,0,.4),
+    0 0 45px rgba(157,78,255,.28),
+    inset 0 1.5px 0 rgba(255,255,255,.22);
+  transition: transform .2s, box-shadow .2s, background-position .5s;
+  margin-top: 4px;
+}
+.nf-btn-shine {
+  position: absolute; top:0; left:-100%; width:50%; height:100%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  transform: skewX(-18deg); pointer-events:none;
+}
+.nf-btn:hover .nf-btn-shine { animation: btnShine .55s ease forwards; }
+.nf-btn:hover {
+  transform: translateY(-3px);
+  background-position: 100% 0;
+  box-shadow:
+    0 0 0 1.5px rgba(255,215,0,.52),
+    0 10px 32px rgba(255,185,0,.52),
+    0 0 58px rgba(157,78,255,.38),
+    inset 0 1.5px 0 rgba(255,255,255,.26);
+  color: #0a0018;
+}
+
+@media (max-width: 480px) {
+  .nf-box { padding: 36px 22px; }
+  .nf-btn { padding: 12px 24px; font-size:.8rem; }
+}
