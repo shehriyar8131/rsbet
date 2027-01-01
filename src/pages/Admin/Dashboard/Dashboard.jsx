@@ -47,8 +47,6 @@ export default function Dashboard() {
             <p className="db-sub">Welcome back, <span className="db-uname">{admin?.username}</span></p>
           </div>
         </div>
-
-        {/* stats */}
         <div className="db-stats">
           {[
             { label:'Total Users',   val: stats?.totalUsers  ?? '0', icon:'bi-people-fill',        cls:'s-purple' },

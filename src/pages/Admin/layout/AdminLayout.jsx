@@ -4,130 +4,122 @@ import toast from 'react-hot-toast'
 import './AdminLayout.css'
 
 export default function AdminLayout({ children, admin }) {
-  const navigate          = useNavigate()
-  const location          = useLocation()
-  const [open, setOpen]   = useState(false)
-  const dropRef           = useRef(null)
+  const navigate        = useNavigate()
+  const location        = useLocation()
+  const [open, setOpen] = useState(false)
+  const dropRef         = useRef(null)
 
-  // close dropdown on outside click
   useEffect(() => {
-    const handler = (e) => {
+    const fn = (e) => {
       if (dropRef.current && !dropRef.current.contains(e.target)) setOpen(false)
     }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
+    document.addEventListener('mousedown', fn)
+    return () => document.removeEventListener('mousedown', fn)
   }, [])
 
   const logout = async () => {
     const token = localStorage.getItem('adminToken')
-    await fetch('/api/auth/logout', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      credentials: 'include',
-    })
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+      })
+    } catch {}
     localStorage.removeItem('adminToken')
     toast.success('Logged out successfully')
     navigate('/User/Login')
   }
 
-  const isActive = (path) => location.pathname === path
+  const at = (path) => location.pathname === path
+
+  const navLinks = [
+    { to: '/Admin/Dashboard', icon: 'bi-grid-fill',      label: 'Dashboard' },
+    { to: '/Admin/Users',     icon: 'bi-people-fill',    label: 'Users'     },
+    { to: '#',                icon: 'bi-bar-chart-fill', label: 'Bets'      },
+    { to: '#',                icon: 'bi-cash-stack',     label: 'Finance'   },
+  ]
 
   return (
     <div className="al-wrap">
-      {/* ── HEADER ── */}
+
+      {/* ══ HEADER ══ */}
       <header className="al-header">
-        {/* Left — logo + brand (clickable → dashboard) */}
-        <Link to="/Admin/Dashboard" className="al-header-brand">
-          <img src="/favico.png" alt="logo" className="al-header-logo" />
-          <span className="al-header-name">
-            <span className="ahn-rs">Rs</span><span className="ahn-bet">Bet</span><span className="ahn-exch">Exch</span>
+
+        {/* brand */}
+        <Link to="/Admin/Dashboard" className="al-brand">
+          <img src="/favico.png" alt="" className="al-brand-logo" />
+          <span className="al-brand-txt">
+            <span className="al-b1">Rs</span><span className="al-b2">Bet</span><span className="al-b3">Exch</span>
           </span>
         </Link>
 
-        {/* Center — nav links */}
-        <nav className="al-header-nav">
-          <Link to="/Admin/Dashboard" className={`al-nav-link ${isActive('/Admin/Dashboard') ? 'al-nav-active' : ''}`}>
-            <i className="bi bi-grid-fill" />
-            <span>Dashboard</span>
-          </Link>
-          <a href="#" className="al-nav-link">
-            <i className="bi bi-people-fill" />
-            <span>Users</span>
-          </a>
-          <a href="#" className="al-nav-link">
-            <i className="bi bi-bar-chart-fill" />
-            <span>Bets</span>
-          </a>
-          <a href="#" className="al-nav-link">
-            <i className="bi bi-cash-stack" />
-            <span>Finance</span>
-          </a>
-        </nav>
+        {/* spacer */}
+        <div style={{ flex: 1 }} />
 
-        {/* Right — user dropdown */}
-        <div className="al-header-right" ref={dropRef}>
+        {/* right — user */}
+        <div className="al-right" ref={dropRef}>
           <button className="al-user-btn" onClick={() => setOpen(o => !o)}>
-            <div className="al-avatar">
-              <i className="bi bi-person-fill" />
-            </div>
-            <div className="al-user-info">
+            <span className="al-avatar"><i className="bi bi-person-fill" /></span>
+            <span className="al-uinfo">
               <span className="al-uname">{admin?.username || 'Admin'}</span>
               <span className="al-urole">Owner</span>
-            </div>
-            <i className={`bi bi-chevron-down al-chevron ${open ? 'al-chev-open' : ''}`} />
+            </span>
+            <i className={`bi bi-chevron-down al-arrow ${open ? 'al-arrow--up' : ''}`} />
           </button>
 
-          {/* Dropdown menu — looks like part of header, no box feel */}
           {open && (
             <div className="al-drop">
-              <div className="al-drop-info">
-                <div className="al-drop-avatar">
-                  <i className="bi bi-person-fill" />
-                </div>
-                <div>
-                  <p className="al-drop-name">{admin?.username}</p>
-                  <p className="al-drop-role">
-                    <i className="bi bi-shield-fill-check" /> Owner
-                  </p>
-                </div>
+              <div className="al-drop-head">
+                <span className="al-drop-av"><i className="bi bi-person-fill" /></span>
+                <span className="al-drop-meta">
+                  <span className="al-drop-uname">{admin?.username}</span>
+                  <span className="al-drop-role"><i className="bi bi-shield-fill-check" /> Owner</span>
+                </span>
               </div>
 
-              <div className="al-drop-divider" />
+              <span className="al-sep" />
 
-              <Link
-                to="/Admin/Profile"
-                className="al-drop-item"
-                onClick={() => setOpen(false)}
-              >
-                <i className="bi bi-person-circle" />
-                Profile
+              <Link to="/Admin/Profile" className="al-ditem" onClick={() => setOpen(false)}>
+                <i className="bi bi-person-circle" /> Profile
+              </Link>
+              <Link to="/Admin/Profile" state={{ scroll: 'password' }} className="al-ditem" onClick={() => setOpen(false)}>
+                <i className="bi bi-key-fill" /> Change Password
               </Link>
 
-              <Link
-                to="/Admin/Profile"
-                className="al-drop-item"
-                onClick={() => setOpen(false)}
-                state={{ tab: 'password' }}
-              >
-                <i className="bi bi-key-fill" />
-                Change Password
-              </Link>
+              <span className="al-sep" />
 
-              <div className="al-drop-divider" />
-
-              <button className="al-drop-item al-drop-logout" onClick={logout}>
-                <i className="bi bi-box-arrow-left" />
-                Logout
+              <button className="al-ditem al-ditem--out" onClick={logout}>
+                <i className="bi bi-box-arrow-left" /> Logout
               </button>
             </div>
           )}
         </div>
       </header>
 
-      {/* ── PAGE CONTENT ── */}
-      <main className="al-content">
-        {children}
-      </main>
+      {/* ══ BODY ══ */}
+      <div className="al-body">
+
+        {/* SIDEBAR */}
+        <aside className="al-sidebar">
+          <nav className="al-sb-nav">
+            {navLinks.map((l) => (
+              <Link
+                key={l.label}
+                to={l.to}
+                className={`al-sb-link ${at(l.to) ? 'al-sb-link--on' : ''}`}
+              >
+                <i className={`bi ${l.icon}`} />
+                <span>{l.label}</span>
+              </Link>
+            ))}
+          </nav>
+        </aside>
+
+        {/* MAIN */}
+        <main className="al-main">{children}</main>
+      </div>
+
     </div>
   )
 }

@@ -17,7 +17,7 @@ const showToast = (type, title, msg, icon) => {
         <i className="bi bi-x" />
       </button>
     </div>
-  ), { duration: 4500 })
+  ), { duration: 4500, position: 'top-right' })
 }
 
 /* ── Particles ── */
