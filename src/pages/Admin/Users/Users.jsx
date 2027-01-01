@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
@@ -420,7 +420,7 @@ export default function Users() {
                     <th className="up-th-desk">Share</th>
                     <th className="up-th-desk">Exposure</th>
                     <th className="up-th-desk">Available Balance</th>
-                    <th>Options</th>
+                    <th className="up-th-desk-opts">Options</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -434,19 +434,18 @@ export default function Users() {
                       </td>
                     </tr>
                   ) : filtered.map(u => (
-                    <>
-                      <tr key={u._id} className={`up-tr ${expandedRow===u._id?'up-tr--exp':''}`}>
+                    <Fragment key={u._id}>
+                      <tr className={`up-tr ${expandedRow===u._id?'up-tr--exp':''}`}>
 
-                        {/* Username — with mobile expand ⓘ button */}
+                        {/* Username — with expand ⓘ button (always visible, triggers detail box) */}
                         <td className="up-td-user">
                           <span className={`up-uname ${!u.isActive?'up-uname--inactive':''}`}>
                             {u.username}
                           </span>
-                          {/* ⓘ only on mobile, triggers expand */}
                           <button
                             className="up-info-btn"
                             title="Details"
-                            onClick={() => toggleExpand(u._id)}
+                            onClick={e => { e.stopPropagation(); toggleExpand(u._id) }}
                           >
                             <i className={`bi ${expandedRow===u._id ? 'bi-chevron-up' : 'bi-info-circle-fill'}`}/>
                           </button>
@@ -462,8 +461,8 @@ export default function Users() {
                         <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.exposure) : '-'}</td>
                         <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.availBal) : '-'}</td>
 
-                        {/* Options */}
-                        <td>
+                        {/* Options — desktop only */}
+                        <td className="up-th-desk-opts">
                           <div className="up-opts">
                             <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
                             <button
@@ -473,7 +472,7 @@ export default function Users() {
                             <button className="up-opt up-opt--l" title="Ledger">L</button>
                             <button
                               className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
-                              title={u.isActive?'Active — click to deactivate':'InActive — click to activate'}
+                              title={u.isActive?'Active':'InActive'}
                               onClick={e=>{ e.stopPropagation(); handleToggleStatus(u) }}
                             >{u.isActive?'A':'D'}</button>
                             <button className="up-opt up-opt--s" title="Statement">S</button>
@@ -485,60 +484,44 @@ export default function Users() {
                         </td>
                       </tr>
 
-                      {/* ── MOBILE EXPAND BOX ── */}
+                      {/* ── EXPAND BOX — shows on ⓘ click (all screen sizes) ── */}
                       {expandedRow === u._id && (
-                        <tr key={`${u._id}-exp`} className="up-tr-expand">
+                        <tr className="up-tr-expand">
                           <td colSpan={9}>
                             <div className="up-expand-box">
-                              <div className="up-exp-row">
-                                <span>Balance</span>
-                                <span>{fmt(u.balance)}</span>
-                              </div>
-                              <div className="up-exp-row">
-                                <span>Credit</span>
-                                <span>{fmt(u.credit)}</span>
-                              </div>
-                              <div className="up-exp-row">
-                                <span>Client (P/L)</span>
-                                <span>{fmt(u.pl)}</span>
-                              </div>
-                              <div className="up-exp-row">
-                                <span>Share</span>
-                                <span>{fmt(u.share)}</span>
-                              </div>
-                              <div className="up-exp-row">
-                                <span>Exposure</span>
-                                <span>{fmt(u.exposure)}</span>
-                              </div>
-                              <div className="up-exp-row">
-                                <span>Available Balance</span>
-                                <span>{fmt(u.availBal)}</span>
-                              </div>
-                              <div className="up-exp-opts">
-                                <span>Options</span>
-                                <div className="up-opts">
-                                  <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
-                                  <button
-                                    className="up-opt up-opt--e" title="Edit"
-                                    onClick={()=>setEditUser(u)}
-                                  ><i className="bi bi-pencil-fill"/></button>
-                                  <button className="up-opt up-opt--l" title="Ledger">L</button>
-                                  <button
-                                    className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
-                                    onClick={()=>handleToggleStatus(u)}
-                                  >{u.isActive?'A':'D'}</button>
-                                  <button className="up-opt up-opt--s" title="Statement">S</button>
-                                  <button
-                                    className="up-opt up-opt--del" title="Delete"
-                                    onClick={()=>setDeleteUser(u)}
-                                  ><i className="bi bi-trash3-fill"/></button>
-                                </div>
-                              </div>
+                              <ul className="up-exp-list">
+                                <li><span>Balance</span><span>{fmt(u.balance)}</span></li>
+                                <li><span>Credit</span><span>{fmt(u.credit)}</span></li>
+                                <li><span>Client (P/L)</span><span>{fmt(u.pl)}</span></li>
+                                <li><span>Share</span><span>{fmt(u.share)}</span></li>
+                                <li><span>Exposure</span><span>{fmt(u.exposure)}</span></li>
+                                <li><span>Available Balance</span><span>{fmt(u.availBal)}</span></li>
+                                <li className="up-exp-opts-li">
+                                  <span>Options</span>
+                                  <div className="up-opts">
+                                    <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
+                                    <button
+                                      className="up-opt up-opt--e" title="Edit"
+                                      onClick={()=>setEditUser(u)}
+                                    ><i className="bi bi-pencil-fill"/></button>
+                                    <button className="up-opt up-opt--l" title="Ledger">L</button>
+                                    <button
+                                      className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
+                                      onClick={()=>handleToggleStatus(u)}
+                                    >{u.isActive?'A':'D'}</button>
+                                    <button className="up-opt up-opt--s" title="Statement">S</button>
+                                    <button
+                                      className="up-opt up-opt--del" title="Delete"
+                                      onClick={()=>setDeleteUser(u)}
+                                    ><i className="bi bi-trash3-fill"/></button>
+                                  </div>
+                                </li>
+                              </ul>
                             </div>
                           </td>
                         </tr>
                       )}
-                    </>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
