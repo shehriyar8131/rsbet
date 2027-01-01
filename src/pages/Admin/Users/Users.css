@@ -285,16 +285,25 @@
 .up-table tbody tr:last-child td { border-bottom:none; }
 .up-table tbody tr:hover { background:rgba(157,78,255,.06); }
 
-/* username — NOT clickable, NOT dark */
+/* username */
 .up-td-user { display:flex !important; align-items:center; gap:7px; }
 .up-uname {
   color:var(--gold);
   font-weight:600; font-size:.82rem;
-  /* no cursor:pointer, no hover underline — plain label */
 }
 .up-uname--inactive { color:rgba(200,175,255,.3) !important; font-weight:700 !important; }
+/* bettor — cyan, distinct from admin-type users */
+.up-uname--bettor   { color:var(--cyan) !important; }
 
-.up-td-type { color:var(--txt-dim); font-size:.78rem; }
+/* type badge */
+.up-type-badge {
+  display:inline-block; padding:2px 8px; border-radius:99px;
+  font-size:.68rem; font-weight:700; text-transform:capitalize; white-space:nowrap;
+}
+.up-type-badge--admin  { background:rgba(157,78,255,.15); color:#c084fc; border:1px solid rgba(157,78,255,.3); }
+.up-type-badge--bettor { background:rgba(34,211,238,.12);  color:var(--cyan); border:1px solid rgba(34,211,238,.3); }
+
+.up-td-type { font-size:.78rem; }
 .up-td-num  { color:var(--txt); font-size:.78rem; text-align:right; }
 
 /* ══ OPTION BUTTONS ══ */

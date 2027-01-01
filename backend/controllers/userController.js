@@ -1,5 +1,13 @@
-const User                      = require('../models/User')
-const { ALLOWED_CHILDREN }      = require('../models/User')
+const User             = require('../models/User')
+const { ALLOWED_CHILDREN } = require('../models/User')
+
+/* helper — match both old (createdBy) and new (createdByAdmin) field */
+const ownerQuery = (adminId) => ({
+  $or: [
+    { createdByAdmin: adminId },
+    { createdBy:      adminId },
+  ],
+})
 
 /* ── POST /api/users ── */
 const createUser = async (req, res) => {
@@ -14,7 +22,6 @@ const createUser = async (req, res) => {
     if (!username || !password)
       return res.status(400).json({ success:false, message:'Username and password required' })
 
-    /* creator type — admin model carries .type (default 'owner') */
     const creatorType  = req.admin?.type || 'owner'
     const allowedTypes = ALLOWED_CHILDREN[creatorType] || []
 
@@ -50,7 +57,7 @@ const createUser = async (req, res) => {
 const getUsers = async (req, res) => {
   try {
     const users = await User
-      .find({ createdByAdmin: req.admin._id })
+      .find(ownerQuery(req.admin._id))
       .select('-password')
       .sort({ createdAt: -1 })
     res.status(200).json({ success:true, users })
@@ -63,7 +70,7 @@ const getUsers = async (req, res) => {
 const getUser = async (req, res) => {
   try {
     const user = await User
-      .findOne({ _id:req.params.id, createdByAdmin:req.admin._id })
+      .findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
       .select('-password')
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
     res.status(200).json({ success:true, user })
@@ -75,7 +82,7 @@ const getUser = async (req, res) => {
 /* ── PUT /api/users/:id/toggle-status ── */
 const toggleStatus = async (req, res) => {
   try {
-    const user = await User.findOne({ _id:req.params.id, createdByAdmin:req.admin._id })
+    const user = await User.findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
     user.isActive = !user.isActive
     await user.save()
@@ -88,15 +95,15 @@ const toggleStatus = async (req, res) => {
 /* ── PUT /api/users/:id ── */
 const updateUser = async (req, res) => {
   try {
-    const user = await User.findOne({ _id:req.params.id, createdByAdmin:req.admin._id })
+    const user = await User.findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
 
     const { username, type, credit, share, status } = req.body
-    if (username)            user.username = username.toLowerCase().trim()
-    if (type)                user.type     = type
-    if (credit !== undefined) user.credit  = Number(credit)
-    if (share  !== undefined) user.share   = Number(share)
-    if (status)              user.isActive = status === 'active'
+    if (username)             user.username = username.toLowerCase().trim()
+    if (type)                 user.type     = type
+    if (credit !== undefined) user.credit   = Number(credit)
+    if (share  !== undefined) user.share    = Number(share)
+    if (status)               user.isActive = status === 'active'
 
     await user.save()
     res.status(200).json({ success:true, user })
@@ -108,7 +115,7 @@ const updateUser = async (req, res) => {
 /* ── DELETE /api/users/:id ── */
 const deleteUser = async (req, res) => {
   try {
-    const user = await User.findOneAndDelete({ _id:req.params.id, createdByAdmin:req.admin._id })
+    const user = await User.findOneAndDelete({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
     res.status(200).json({ success:true, message:'User deleted' })
   } catch (err) {

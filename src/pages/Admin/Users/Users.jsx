@@ -466,7 +466,7 @@ export default function Users() {
 
                         {/* Username — with expand ⓘ button (always visible, triggers detail box) */}
                         <td className="up-td-user">
-                          <span className={`up-uname ${!u.isActive?'up-uname--inactive':''}`}>
+                          <span className={`up-uname ${!u.isActive ? 'up-uname--inactive' : u.type === 'bettor' ? 'up-uname--bettor' : ''}`}>
                             {u.username}
                           </span>
                           <button
@@ -478,7 +478,11 @@ export default function Users() {
                           </button>
                         </td>
 
-                        <td className="up-td-type up-th-type">{u.type}</td>
+                        <td className="up-td-type up-th-type">
+                          <span className={`up-type-badge ${u.type === 'bettor' ? 'up-type-badge--bettor' : 'up-type-badge--admin'}`}>
+                            {u.type}
+                          </span>
+                        </td>
 
                         {/* desktop-only cells */}
                         <td className="up-td-num up-th-desk">{balLoaded ? fmt(u.credit)   : '-'}</td>
