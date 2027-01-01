@@ -12,7 +12,8 @@
 
 /* hero */
 .pr-hero{display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.05);backdrop-filter:blur(14px);border:1px solid rgba(255,212,0,.14);border-radius:18px;padding:20px;animation:fadeUp .45s ease both;}
-.pr-hero-av{width:68px;height:68px;border-radius:18px;flex-shrink:0;background:linear-gradient(135deg,rgba(157,78,255,.38),rgba(255,215,0,.2));border:1.5px solid rgba(255,215,0,.28);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--gold);box-shadow:0 0 18px rgba(255,215,0,.18);animation:pulse 3.5s ease-in-out infinite;}
+.pr-hero-av{width:68px;height:68px;border-radius:18px;flex-shrink:0;background:linear-gradient(135deg,rgba(157,78,255,.38),rgba(255,215,0,.2));border:1.5px solid rgba(255,215,0,.28);overflow:hidden;box-shadow:0 0 18px rgba(255,215,0,.18);animation:pulse 3.5s ease-in-out infinite;}
+.pr-hero-av-img{width:100%;height:100%;object-fit:cover;}
 .pr-hero-name{font-size:1.18rem;font-weight:800;color:#fff;margin-bottom:5px;}
 .pr-hero-badge{display:inline-flex;align-items:center;gap:5px;font-size:.66rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.2);border-radius:99px;padding:3px 10px;margin-bottom:5px;}
 .pr-hero-since{font-size:.7rem;color:rgba(200,175,255,.38);}

@@ -75,9 +75,13 @@ export default function Profile() {
 
         {/* ─ avatar card ─ */}
         <div className="pr-hero">
-          <div className="pr-hero-av"><i className="bi bi-person-fill" /></div>
+          <div className="pr-hero-av">
+            <img src="/favico.png" alt="logo" className="pr-hero-av-img" />
+          </div>
           <div>
-            <h3 className="pr-hero-name">{admin?.username}</h3>
+            <h3 className="pr-hero-name">
+              {admin?.username ? admin.username.charAt(0).toUpperCase() + admin.username.slice(1) : ''}
+            </h3>
             <span className="pr-hero-badge"><i className="bi bi-shield-fill-check" /> Owner</span>
             <p className="pr-hero-since">
               Member since {admin?.createdAt
@@ -92,7 +96,7 @@ export default function Profile() {
           <h3 className="pr-card-hd"><i className="bi bi-info-circle-fill" /> Login Details</h3>
           <div className="pr-rows">
             {[
-              { label:'Username',       val: admin?.username,  },
+              { label:'Username',       val: admin?.username ? admin.username.charAt(0).toUpperCase() + admin.username.slice(1) : '—' },
               { label:'Role',           val: 'Owner',           gold: true },
               { label:'Last Login',     val: admin?.lastLogin   ? new Date(admin.lastLogin).toLocaleString('en-PK')  : '—' },
               { label:'Account Created',val: admin?.createdAt  ? new Date(admin.createdAt).toLocaleString('en-PK')  : '—' },

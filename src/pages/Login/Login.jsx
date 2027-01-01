@@ -126,10 +126,8 @@ export default function Login() {
         </div>
 
         {/* brand */}
-        <h1 className="brand">
-          <span className="br-rs">Rs</span>
-          <span className="br-bet">Bet</span>
-          <span className="br-exch">Exch</span>
+        <h1 className="brand" style={{textTransform:'none'}}>
+          <span className="br-rs">Rs</span><span className="br-bet">Bet</span><span className="br-exch">Exch</span>
         </h1>
         <p className="brand-sub">✦ Pakistan's No.1 Betting Exchange ✦</p>
         <div className="div-line" />

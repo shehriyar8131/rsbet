@@ -3,19 +3,29 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import './AdminLayout.css'
 
-export default function AdminLayout({ children, admin }) {
-  const navigate        = useNavigate()
-  const location        = useLocation()
-  const [open, setOpen] = useState(false)
-  const dropRef         = useRef(null)
+/* capitalize first letter of each word */
+const cap = (str) => str
+  ? str.charAt(0).toUpperCase() + str.slice(1)
+  : ''
 
+export default function AdminLayout({ children, admin }) {
+  const navigate           = useNavigate()
+  const location           = useLocation()
+  const [dropOpen, setDropOpen] = useState(false)
+  const [sideOpen, setSideOpen] = useState(false)
+  const dropRef            = useRef(null)
+
+  /* close dropdown on outside click */
   useEffect(() => {
     const fn = (e) => {
-      if (dropRef.current && !dropRef.current.contains(e.target)) setOpen(false)
+      if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false)
     }
     document.addEventListener('mousedown', fn)
     return () => document.removeEventListener('mousedown', fn)
   }, [])
+
+  /* close sidebar on route change */
+  useEffect(() => { setSideOpen(false) }, [location.pathname])
 
   const logout = async () => {
     const token = localStorage.getItem('adminToken')
@@ -40,11 +50,22 @@ export default function AdminLayout({ children, admin }) {
     { to: '#',                icon: 'bi-cash-stack',     label: 'Finance'   },
   ]
 
+  const displayName = cap(admin?.username) || 'Admin'
+
   return (
     <div className="al-wrap">
 
-      {/* ══ HEADER ══ */}
+      {/* ══════ HEADER ══════ */}
       <header className="al-header">
+
+        {/* hamburger — mobile only */}
+        <button
+          className="al-hamburger"
+          onClick={() => setSideOpen(o => !o)}
+          aria-label="Toggle sidebar"
+        >
+          <i className={`bi ${sideOpen ? 'bi-x-lg' : 'bi-list'}`} />
+        </button>
 
         {/* brand */}
         <Link to="/Admin/Dashboard" className="al-brand">
@@ -54,36 +75,46 @@ export default function AdminLayout({ children, admin }) {
           </span>
         </Link>
 
-        {/* spacer */}
-        <div style={{ flex: 1 }} />
+        <div className="al-spacer" />
 
-        {/* right — user */}
+        {/* right — user dropdown */}
         <div className="al-right" ref={dropRef}>
-          <button className="al-user-btn" onClick={() => setOpen(o => !o)}>
-            <span className="al-avatar"><i className="bi bi-person-fill" /></span>
+          <button className="al-user-btn" onClick={() => setDropOpen(o => !o)}>
+            <span className="al-avatar">
+              <img src="/favico.png" alt="" className="al-avatar-img" />
+            </span>
             <span className="al-uinfo">
-              <span className="al-uname">{admin?.username || 'Admin'}</span>
+              <span className="al-uname">{displayName}</span>
               <span className="al-urole">Owner</span>
             </span>
-            <i className={`bi bi-chevron-down al-arrow ${open ? 'al-arrow--up' : ''}`} />
+            <i className={`bi bi-chevron-down al-arrow ${dropOpen ? 'al-arrow--up' : ''}`} />
           </button>
 
-          {open && (
+          {dropOpen && (
             <div className="al-drop">
               <div className="al-drop-head">
-                <span className="al-drop-av"><i className="bi bi-person-fill" /></span>
+                <span className="al-drop-av">
+                  <img src="/favico.png" alt="" className="al-drop-av-img" />
+                </span>
                 <span className="al-drop-meta">
-                  <span className="al-drop-uname">{admin?.username}</span>
-                  <span className="al-drop-role"><i className="bi bi-shield-fill-check" /> Owner</span>
+                  <span className="al-drop-uname">{displayName}</span>
+                  <span className="al-drop-role">
+                    <i className="bi bi-shield-fill-check" /> Owner
+                  </span>
                 </span>
               </div>
 
               <span className="al-sep" />
 
-              <Link to="/Admin/Profile" className="al-ditem" onClick={() => setOpen(false)}>
+              <Link to="/Admin/Profile" className="al-ditem" onClick={() => setDropOpen(false)}>
                 <i className="bi bi-person-circle" /> Profile
               </Link>
-              <Link to="/Admin/Profile" state={{ scroll: 'password' }} className="al-ditem" onClick={() => setOpen(false)}>
+              <Link
+                to="/Admin/Profile"
+                state={{ scroll: 'password' }}
+                className="al-ditem"
+                onClick={() => setDropOpen(false)}
+              >
                 <i className="bi bi-key-fill" /> Change Password
               </Link>
 
@@ -97,17 +128,37 @@ export default function AdminLayout({ children, admin }) {
         </div>
       </header>
 
-      {/* ══ BODY ══ */}
+      {/* ══════ BODY ══════ */}
       <div className="al-body">
 
+        {/* mobile overlay */}
+        {sideOpen && (
+          <div className="al-sb-overlay" onClick={() => setSideOpen(false)} />
+        )}
+
         {/* SIDEBAR */}
-        <aside className="al-sidebar">
+        <aside className={`al-sidebar ${sideOpen ? 'al-sidebar--open' : ''}`}>
+
+          {/* mobile close btn inside sidebar */}
+          <button className="al-sb-close" onClick={() => setSideOpen(false)}>
+            <i className="bi bi-x-lg" />
+          </button>
+
+          {/* logo inside sidebar */}
+          <div className="al-sb-brand">
+            <img src="/favico.png" alt="" className="al-sb-logo" />
+            <span className="al-sb-name">
+              <span className="al-b1">Rs</span><span className="al-b2">Bet</span><span className="al-b3">Exch</span>
+            </span>
+          </div>
+
           <nav className="al-sb-nav">
             {navLinks.map((l) => (
               <Link
                 key={l.label}
                 to={l.to}
                 className={`al-sb-link ${at(l.to) ? 'al-sb-link--on' : ''}`}
+                onClick={() => setSideOpen(false)}
               >
                 <i className={`bi ${l.icon}`} />
                 <span>{l.label}</span>

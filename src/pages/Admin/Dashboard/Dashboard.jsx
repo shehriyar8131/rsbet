@@ -44,7 +44,7 @@ export default function Dashboard() {
         <div className="db-page-head">
           <div>
             <h2 className="db-title">Dashboard</h2>
-            <p className="db-sub">Welcome back, <span className="db-uname">{admin?.username}</span></p>
+            <p className="db-sub">Welcome back, <span className="db-uname">{admin?.username ? admin.username.charAt(0).toUpperCase() + admin.username.slice(1) : ''}</span></p>
           </div>
         </div>
         <div className="db-stats">
