@@ -4,106 +4,102 @@ import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
 import './CreateUser.css'
 
-/* ── hierarchy maps ── */
+/* ── hierarchy ── */
 const TYPE_LABELS = {
-  'owner'         : 'Owner',        'sub-owner'     : 'Sub-Owner',
-  'super-company' : 'Super Company','company'       : 'Company',
-  'super-admin'   : 'Super Admin',  'admin'         : 'Admin',
-  'super-partner' : 'Super Partner','partner'       : 'Partner',
-  'sub-partner'   : 'Sub-Partner',  'super-master'  : 'Super Master',
-  'master'        : 'Master',       'agent'         : 'Agent',
-  'bettor'        : 'Bettor',
+  'owner':'Owner','sub-owner':'Sub-Owner','super-company':'Super Company',
+  'company':'Company','super-admin':'Super Admin','admin':'Admin',
+  'super-partner':'Super Partner','partner':'Partner','sub-partner':'Sub-Partner',
+  'super-master':'Super Master','master':'Master','agent':'Agent','bettor':'Bettor',
 }
-
 const ALLOWED_CHILDREN = {
-  'owner'         : ['sub-owner',     'bettor'],
-  'sub-owner'     : ['super-company', 'bettor'],
-  'super-company' : ['company',       'bettor'],
-  'company'       : ['super-admin',   'bettor'],
-  'super-admin'   : ['admin',         'bettor'],
-  'admin'         : ['super-partner', 'bettor'],
-  'super-partner' : ['partner',       'bettor'],
-  'partner'       : ['sub-partner',   'bettor'],
-  'sub-partner'   : ['super-master',  'bettor'],
-  'super-master'  : ['master',        'bettor'],
-  'master'        : ['agent',         'bettor'],
-  'agent'         : ['bettor'],
-  'bettor'        : [],
+  'owner'        :['sub-owner','bettor'],
+  'sub-owner'    :['super-company','bettor'],
+  'super-company':['company','bettor'],
+  'company'      :['super-admin','bettor'],
+  'super-admin'  :['admin','bettor'],
+  'admin'        :['super-partner','bettor'],
+  'super-partner':['partner','bettor'],
+  'partner'      :['sub-partner','bettor'],
+  'sub-partner'  :['super-master','bettor'],
+  'super-master' :['master','bettor'],
+  'master'       :['agent','bettor'],
+  'agent'        :['bettor'],
+  'bettor'       :[],
 }
 
 const genPass = () => {
   const c = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$'
-  return Array.from({ length:10 }, () => c[Math.floor(Math.random()*c.length)]).join('')
+  return Array.from({length:10},()=>c[Math.floor(Math.random()*c.length)]).join('')
 }
-
-const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : ''
+const cap = s => s ? s.charAt(0).toUpperCase()+s.slice(1) : ''
 
 export default function CreateUser() {
-  const navigate             = useNavigate()
-  const [admin,   setAdmin]  = useState(null)
-  const [busy,    setBusy]   = useState(false)
-  const [copied,  setCopied] = useState(false)
-  const [showPass,setShowPass] = useState(false)
+  const navigate = useNavigate()
+  const [admin,    setAdmin]    = useState(null)
+  const [busy,     setBusy]     = useState(false)
+  const [copied,   setCopied]   = useState(false)
+  const [showPass, setShowPass] = useState(false)
   const [form, setForm] = useState({
-    username:'', password:'', type:'bettor',
-    isActive:true, bettingAllowed:true,
-    share:'', phone:'', reference:'', note:'',
+    username:'', password:'',
+    type:'',            // blank — must select
+    isActive:false,     // unchecked by default
+    bettingAllowed:false,
+    share:'',
+    phone:'', reference:'', note:'',
   })
   const token = localStorage.getItem('adminToken')
-  const set   = (k, v) => setForm(f => ({ ...f, [k]: v }))
+  const set   = (k,v) => setForm(f=>({...f,[k]:v}))
 
-  /* allowed types for this creator */
   const creatorType  = admin?.type || 'owner'
-  const creatorShare = Number(admin?.share ?? 100) // owner has 100 if not set
-  const allowedTypes = (ALLOWED_CHILDREN[creatorType] || []).map(val => ({
-    val, label: TYPE_LABELS[val] || val,
-  }))
-  const isAdminType  = form.type !== 'bettor'   // show share only for non-bettor
+  /* creator share: owner = 100, others = their own share */
+  const creatorShare = admin?.type === 'owner' || !admin?.type
+    ? 100
+    : Number(admin?.share ?? 0)
+  const allowedTypes = (ALLOWED_CHILDREN[creatorType]||[]).map(v=>({val:v,label:TYPE_LABELS[v]||v}))
+  const isAdminType  = form.type !== '' && form.type !== 'bettor'
 
-  useEffect(() => {
-    if (!token) { navigate('/User/Login'); return }
-    fetch('/api/auth/me', {
-      headers:{ Authorization:`Bearer ${token}` }, credentials:'include',
-    }).then(r => r.json()).then(d => {
-      if (d.success) {
-        setAdmin(d.admin)
-        const firstAllowed = ALLOWED_CHILDREN[d.admin?.type || 'owner']?.[0] || 'bettor'
-        setForm(f => ({ ...f, type: firstAllowed }))
-      } else navigate('/User/Login')
-    }).catch(() => navigate('/User/Login'))
-  }, [])
+  useEffect(()=>{
+    if(!token){navigate('/User/Login');return}
+    fetch('/api/auth/me',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
+      .then(r=>r.json()).then(d=>{
+        if(d.success) setAdmin(d.admin)
+        else navigate('/User/Login')
+      }).catch(()=>navigate('/User/Login'))
+  },[])
 
-  const handleGenerate = () => { set('password', genPass()); setShowPass(true) }
+  const handleGenerate = () => { set('password',genPass()); setShowPass(true) }
 
   const handleCopy = () => {
-    if (!form.username || !form.password) { toast.error('Enter username and password first'); return }
-    const origin = window.location.origin
-    const text = `RsBetExch Login\nURL: ${origin}\nUsername: ${form.username}\nPassword: ${form.password}`
+    if(!form.username||!form.password){toast.error('Enter username and password first');return}
+    const text = `RsBetExch Login\nURL: ${window.location.origin}\nUsername: ${form.username}\nPassword: ${form.password}`
     navigator.clipboard.writeText(text)
-      .then(() => { setCopied(true); toast.success('Credentials copied!'); setTimeout(()=>setCopied(false),2000) })
-      .catch(() => toast.error('Copy failed'))
+      .then(()=>{setCopied(true);toast.success('Credentials copied!');setTimeout(()=>setCopied(false),2000)})
+      .catch(()=>toast.error('Copy failed'))
   }
 
-  const submit = async (e) => {
+  const submit = async e => {
     e.preventDefault()
-    if (!form.username.trim()) { toast.error('Username is required'); return }
-    if (form.password.length < 6) { toast.error('Min 6 characters'); return }
-    if (isAdminType && form.share === '') { toast.error('Share % is required for admin types'); return }
+    if(!form.username.trim())          {toast.error('Username required');return}
+    if(form.password.length<6)         {toast.error('Min 6 characters');return}
+    if(!form.type)                     {toast.error('Please select a type');return}
+    if(isAdminType && form.share==='') {toast.error('Downline share required');return}
+    if(isAdminType && Number(form.share)>creatorShare)
+      {toast.error(`Max share is ${creatorShare}%`);return}
     setBusy(true)
-    try {
-      const payload = { ...form, share: isAdminType ? Number(form.share) : 0 }
-      const res  = await fetch('/api/users', {
+    try{
+      const payload={...form, share: isAdminType ? Number(form.share) : 0}
+      const res=await fetch('/api/users',{
         method:'POST',
-        headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${token}` },
+        headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
         credentials:'include',
-        body: JSON.stringify(payload),
+        body:JSON.stringify(payload),
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Failed')
+      const data=await res.json()
+      if(!res.ok) throw new Error(data.message||'Failed')
       toast.success(`"${data.user.username}" created!`)
       navigate('/Admin/Users')
-    } catch (err) { toast.error(err.message) }
-    finally { setBusy(false) }
+    }catch(err){toast.error(err.message)}
+    finally{setBusy(false)}
   }
 
   return (
@@ -114,9 +110,9 @@ export default function CreateUser() {
         <div className="cu-subhd">
           <div className="cu-breadcrumb">
             <Link to="/Admin/Users" className="cu-bc-link">
-              <i className="bi bi-people-fill" /> Users
+              <i className="bi bi-people-fill"/> Users
             </Link>
-            <i className="bi bi-chevron-right cu-bc-sep" />
+            <i className="bi bi-chevron-right cu-bc-sep"/>
             <span>Create User</span>
           </div>
           <h2 className="cu-title">
@@ -134,7 +130,7 @@ export default function CreateUser() {
               <div className="cu-field-wrap">
                 <div className="cu-field">
                   <input type="text" placeholder="Enter username"
-                    value={form.username} onChange={e=>set('username',e.target.value)} required />
+                    value={form.username} onChange={e=>set('username',e.target.value)} required/>
                 </div>
               </div>
             </div>
@@ -145,7 +141,7 @@ export default function CreateUser() {
               <div className="cu-field-wrap cu-field-wrap--pass">
                 <div className="cu-field">
                   <input type={showPass?'text':'password'} placeholder="Enter password"
-                    value={form.password} onChange={e=>set('password',e.target.value)} required />
+                    value={form.password} onChange={e=>set('password',e.target.value)} required/>
                   <button type="button" className="cu-eye" onClick={()=>setShowPass(p=>!p)} tabIndex={-1}>
                     <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
                   </button>
@@ -155,67 +151,55 @@ export default function CreateUser() {
                 </button>
                 <button type="button" className={`cu-pill-btn ${copied?'cu-pill-btn--copied':''}`} onClick={handleCopy}>
                   <i className={`bi ${copied?'bi-check-lg':'bi-clipboard'}`}/>
-                  {copied ? 'Copied!' : 'Copy Credentials'}
+                  {copied?'Copied!':'Copy Credentials'}
                 </button>
               </div>
             </div>
 
-            {/* TYPE */}
+            {/* TYPE — screenshot style radio */}
             <div className="cu-row-item">
               <label className="cu-lbl">Type</label>
               <div className="cu-field-wrap">
-                {allowedTypes.length === 0
+                {allowedTypes.length===0
                   ? <p className="cu-no-types">Bettor cannot create sub-users.</p>
-                  : (
-                    <div className="cu-radio-group">
-                      {allowedTypes.map(opt => (
+                  : <div className="cu-radio-group">
+                      {allowedTypes.map(opt=>(
                         <label key={opt.val} className={`cu-radio ${form.type===opt.val?'cu-radio--on':''}`}>
                           <span className={`cu-radio-dot ${form.type===opt.val?'cu-radio-dot--on':''}`}/>
                           <input type="radio" name="type" value={opt.val}
-                            checked={form.type===opt.val} onChange={()=>set('type',opt.val)}/>
+                            checked={form.type===opt.val} onChange={()=>{set('type',opt.val);set('share','')}}/>
                           {opt.label}
                         </label>
                       ))}
                     </div>
-                  )
                 }
               </div>
             </div>
 
-            {/* SHARE — only for non-bettor types */}
+            {/* DOWNLINE SHARE — only for non-bettor */}
             {isAdminType && (
               <div className="cu-row-item">
-                <label className="cu-lbl">
-                  Share %
-                  <span className="cu-lbl-hint"> (max {creatorShare}%)</span>
-                </label>
+                <label className="cu-lbl">Downline Share</label>
                 <div className="cu-field-wrap">
-                  <div className="cu-field cu-field--share">
-                    <i className="bi bi-pie-chart-fill"/>
+                  <div className="cu-share-box">
                     <input
-                      type="number" min="0" max={creatorShare} step="0.01"
-                      placeholder={`0 – ${creatorShare}`}
+                      className="cu-share-input"
+                      type="number"
+                      min="0"
+                      max={creatorShare}
+                      step="1"
+                      placeholder="0"
                       value={form.share}
-                      onChange={e => {
-                        const v = Math.min(Number(e.target.value), creatorShare)
+                      onChange={e=>{
+                        let v = e.target.value==='' ? '' : Math.min(Math.max(0,Number(e.target.value)),creatorShare)
                         set('share', v)
                       }}
                       required
                     />
-                    <span className="cu-pct">%</span>
+                    <span className="cu-share-hint-line">
+                      Max allowed downline share is 0 - {creatorShare}
+                    </span>
                   </div>
-                  {/* visual bar */}
-                  <div className="cu-share-bar">
-                    <div
-                      className="cu-share-bar-fill"
-                      style={{ width: `${creatorShare > 0 ? (Number(form.share||0)/creatorShare)*100 : 0}%` }}
-                    />
-                  </div>
-                  <p className="cu-share-hint">
-                    You have <strong>{creatorShare}%</strong> share.
-                    Giving <strong>{form.share||0}%</strong> to this user.
-                    Remaining: <strong>{creatorShare - Number(form.share||0)}%</strong>
-                  </p>
                 </div>
               </div>
             )}
@@ -225,7 +209,8 @@ export default function CreateUser() {
               <label className="cu-lbl">IsActive</label>
               <div className="cu-field-wrap">
                 <label className="cu-check">
-                  <input type="checkbox" checked={form.isActive} onChange={e=>set('isActive',e.target.checked)}/>
+                  <input type="checkbox" checked={form.isActive}
+                    onChange={e=>set('isActive',e.target.checked)}/>
                   <span className="cu-check-box"/>
                 </label>
               </div>
@@ -236,7 +221,8 @@ export default function CreateUser() {
               <label className="cu-lbl">Betting Allowed</label>
               <div className="cu-field-wrap">
                 <label className="cu-check">
-                  <input type="checkbox" checked={form.bettingAllowed} onChange={e=>set('bettingAllowed',e.target.checked)}/>
+                  <input type="checkbox" checked={form.bettingAllowed}
+                    onChange={e=>set('bettingAllowed',e.target.checked)}/>
                   <span className="cu-check-box"/>
                 </label>
               </div>
@@ -281,7 +267,7 @@ export default function CreateUser() {
               <div className="cu-field-wrap cu-actions">
                 <button type="submit" className="cu-submit" disabled={busy}>
                   <span className="cu-shine"/>
-                  {busy ? <><span className="cu-spin"/> Submitting…</> : <><i className="bi bi-check-lg"/> Submit</>}
+                  {busy?<><span className="cu-spin"/> Submitting…</>:<><i className="bi bi-check-lg"/> Submit</>}
                 </button>
                 <button type="button" className="cu-cancel" onClick={()=>navigate('/Admin/Users')}>
                   <i className="bi bi-x-lg"/> Cancel

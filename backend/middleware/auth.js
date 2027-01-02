@@ -16,27 +16,35 @@ const protect = async (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
-    /* try Admin model first */
-    let admin = await Admin.findById(decoded.id).select('+createdAt +lastLogin')
-
-    /* if not found in Admin, try non-bettor User model */
-    if (!admin) {
-      const user = await User.findById(decoded.id)
-      if (user && user.type !== 'bettor') {
-        /* wrap user into req.admin shape so all controllers work unchanged */
-        req.admin = {
-          _id      : user._id,
-          username : user.username,
-          role     : user.type,
-          type     : user.type,
-        }
-        return next()
+    /* ── try Admin model first ── */
+    const admin = await Admin.findById(decoded.id)
+    if (admin) {
+      /* patch missing type — old seeded admins may not have it */
+      if (!admin.type) {
+        admin.type = 'owner'
+        await admin.save({ validateBeforeSave: false })
       }
-      return res.status(401).json({ success:false, message:'Not authorized' })
+      req.admin = admin
+      return next()
     }
 
-    req.admin = admin
-    next()
+    /* ── try non-bettor User model ── */
+    const user = await User.findById(decoded.id)
+    if (user && user.type !== 'bettor') {
+      req.admin = {
+        _id      : user._id,
+        username : user.username,
+        role     : user.type,
+        type     : user.type,
+        share    : user.share,
+        createdAt: user.createdAt,
+        lastLogin: user.lastLogin,
+      }
+      return next()
+    }
+
+    return res.status(401).json({ success:false, message:'Not authorized' })
+
   } catch {
     return res.status(401).json({ success:false, message:'Token invalid or expired' })
   }

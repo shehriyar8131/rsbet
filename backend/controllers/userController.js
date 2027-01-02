@@ -39,8 +39,8 @@ const createUser = async (req, res) => {
     if (!username || !password)
       return res.status(400).json({ success:false, message:'Username and password required' })
 
-    const creatorType  = req.admin?.type || 'owner'
-    const allowedTypes = ALLOWED_CHILDREN[creatorType] || []
+    const creatorType  = req.admin?.type || req.admin?.role || 'owner'
+    const allowedTypes = ALLOWED_CHILDREN[creatorType] || ALLOWED_CHILDREN['owner']
 
     if (!allowedTypes.includes(type || 'bettor'))
       return res.status(400).json({
