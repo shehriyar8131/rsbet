@@ -6,23 +6,27 @@ const ownerQuery = (adminId) => ({
   $or: [
     { createdByAdmin: adminId },
     { createdBy:      adminId },
+    { createdByUser:  adminId },
   ],
 })
 
 /* ── recursive: delete user + entire downline ── */
 const deleteDownline = async (userId) => {
-  /* find all direct children of this user */
+  /* find ALL direct children — check every possible parent field */
   const children = await User.find({
     $or: [
-      { createdByUser:  userId },
-      { createdBy:      userId },
+      { createdByAdmin : userId },
+      { createdByUser  : userId },
+      { createdBy      : userId },
     ],
   }).select('_id')
 
+  /* recurse into each child first (depth-first) */
   for (const child of children) {
-    await deleteDownline(child._id)   // recurse first
+    await deleteDownline(child._id)
   }
 
+  /* now delete this user */
   await User.findByIdAndDelete(userId)
 }
 
@@ -61,7 +65,9 @@ const createUser = async (req, res) => {
       cash           : cash   || 0,
       credit         : credit || 0,
       share          : share  !== undefined ? Number(share) : 0,
-      createdByAdmin : req.admin._id,
+      /* store correct parent reference based on who is creating */
+      createdByAdmin : req.admin.isUserModel ? null          : req.admin._id,
+      createdByUser  : req.admin.isUserModel ? req.admin._id : null,
     })
 
     res.status(201).json({ success:true, user })
