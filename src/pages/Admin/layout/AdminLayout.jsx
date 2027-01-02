@@ -17,13 +17,12 @@ export default function AdminLayout({ children, admin }) {
   const location  = useLocation()
   const token     = localStorage.getItem('adminToken')
 
-  const [dropOpen,       setDropOpen]       = useState(false)
-  const [sideOpen,       setSideOpen]       = useState(false)
-  const [announcements,  setAnnouncements]  = useState([])
-  const [tickerIdx,      setTickerIdx]      = useState(0)
+  const [dropOpen,      setDropOpen]      = useState(false)
+  const [sideOpen,      setSideOpen]      = useState(false)
+  const [announcements, setAnnouncements] = useState([])
+  const [tickerIdx,     setTickerIdx]     = useState(0)
   const dropRef = useRef(null)
 
-  /* close dropdown on outside click */
   useEffect(() => {
     const fn = (e) => {
       if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false)
@@ -32,41 +31,34 @@ export default function AdminLayout({ children, admin }) {
     return () => document.removeEventListener('mousedown', fn)
   }, [])
 
-  /* close sidebar on route change */
   useEffect(() => { setSideOpen(false) }, [location.pathname])
 
-  /* fetch active announcements */
+  /* fetch active announcements for ticker */
   useEffect(() => {
     if (!token) return
     fetch('/api/announcements', {
       headers: { Authorization: `Bearer ${token}` }, credentials: 'include',
     })
       .then(r => r.json())
-      .then(d => {
-        if (d.success) setAnnouncements((d.announcements || []).filter(a => a.isActive))
-      })
+      .then(d => { if (d.success) setAnnouncements((d.announcements || []).filter(a => a.isActive)) })
       .catch(() => {})
   }, [token])
 
-  /* ticker rotation */
+  /* ticker rotation every 5s */
   useEffect(() => {
     if (announcements.length <= 1) return
-    const id = setInterval(() => {
-      setTickerIdx(i => (i + 1) % announcements.length)
-    }, 5000)
+    const id = setInterval(() => setTickerIdx(i => (i + 1) % announcements.length), 5000)
     return () => clearInterval(id)
   }, [announcements])
 
   const logout = async () => {
     try {
       await fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        credentials: 'include',
+        method: 'POST', headers: { Authorization: `Bearer ${token}` }, credentials: 'include',
       })
     } catch {}
     localStorage.removeItem('adminToken')
-    toast.success('Logged out')
+    toast.success('Logged out successfully')
     navigate('/User/Login')
   }
 
@@ -74,9 +66,6 @@ export default function AdminLayout({ children, admin }) {
 
   const displayName = cap(admin?.username) || 'Admin'
   const displayRole = TYPE_LABELS[admin?.type] || TYPE_LABELS[admin?.role] || 'Owner'
-  const balance     = Number(admin?.balance || admin?.cash || 0).toLocaleString()
-  const exposure    = Number(admin?.exposure || 0).toLocaleString()
-  const currency    = admin?.currency || 'PKR'
 
   const navLinks = [
     { to: '/Admin/Dashboard',        icon: 'bi-grid-fill',         label: 'Dashboard',    ownerOnly: false },
@@ -90,75 +79,59 @@ export default function AdminLayout({ children, admin }) {
   return (
     <div className="al-wrap">
 
-      {/* ══════ HEADER — BPEXCH style ══════ */}
+      {/* ══════ HEADER ══════ */}
       <header className="al-header">
 
-        {/* LEFT: brand + hamburger */}
-        <div className="al-hd-left">
-          <Link to="/Admin/Dashboard" className="al-brand">
-            <span className="al-brand-txt">
-              <span className="al-b1">Rs</span><span className="al-b2">Bet</span><span className="al-b3">Exch</span>
-            </span>
-          </Link>
-          <button
-            className="al-hamburger"
-            onClick={() => setSideOpen(o => !o)}
-            aria-label="Toggle sidebar"
-          >
-            <i className={`bi ${sideOpen ? 'bi-x-lg' : 'bi-list'}`} />
-          </button>
-          {/* current page label */}
-          <span className="al-page-label">
-            {navLinks.find(l => at(l.to))?.label || 'Dashboard'}
+        {/* LEFT: hamburger (mobile) + brand */}
+        <button className="al-hamburger" onClick={() => setSideOpen(o => !o)} aria-label="Toggle sidebar">
+          <i className={`bi ${sideOpen ? 'bi-x-lg' : 'bi-list'}`} />
+        </button>
+
+        <Link to="/Admin/Dashboard" className="al-brand">
+          <img src="/favico.png" alt="" className="al-brand-logo" />
+          <span className="al-brand-txt">
+            <span className="al-b1">Rs</span><span className="al-b2">Bet</span><span className="al-b3">Exch</span>
           </span>
-        </div>
+        </Link>
+
+        {/* mobile username */}
+        <span className="al-mobile-name">{displayName}</span>
 
         {/* MIDDLE: announcement ticker */}
         <div className="al-ticker-wrap">
-          {currentAnn ? (
-            <div className={`al-ticker al-ticker--${currentAnn.type||'info'}`}>
-              <i className="bi bi-megaphone-fill al-ticker-icon"/>
-              <span className="al-ticker-txt">{currentAnn.message}</span>
-            </div>
-          ) : (
-            <div className="al-ticker al-ticker--info">
-              <i className="bi bi-megaphone-fill al-ticker-icon"/>
-              <span className="al-ticker-txt">Welcome to RsBetExch!</span>
-            </div>
-          )}
-        </div>
-
-        {/* RIGHT: B / L / username dropdown */}
-        <div className="al-hd-right" ref={dropRef}>
-          <div className="al-stats">
-            <span className="al-stat">
-              <span className="al-stat-lbl">B: {currency}</span>
-              <span className="al-stat-val">{balance}</span>
-            </span>
-            <span className="al-stat-sep">|</span>
-            <span className="al-stat">
-              <span className="al-stat-lbl">L:</span>
-              <span className="al-stat-val">{exposure}</span>
+          <div className={`al-ticker al-ticker--${currentAnn?.type || 'info'}`}>
+            <i className="bi bi-megaphone-fill al-ticker-icon" />
+            <span className="al-ticker-txt">
+              {currentAnn ? currentAnn.message : 'Welcome to RsBetExch!'}
             </span>
           </div>
+        </div>
 
+        {/* RIGHT: user dropdown */}
+        <div className="al-right" ref={dropRef}>
           <button className="al-user-btn" onClick={() => setDropOpen(o => !o)}>
-            <span className="al-uname-txt">{displayName}</span>
+            <span className="al-avatar">
+              <img src="/favico.png" alt="" className="al-avatar-img" />
+            </span>
+            <span className="al-uinfo">
+              <span className="al-uname">{displayName}</span>
+              <span className="al-urole">{displayRole}</span>
+            </span>
             <i className={`bi bi-chevron-down al-arrow ${dropOpen ? 'al-arrow--up' : ''}`} />
           </button>
 
           {dropOpen && (
             <div className="al-drop">
               <div className="al-drop-head">
-                <div className="al-drop-av">
+                <span className="al-drop-av">
                   <img src="/favico.png" alt="" className="al-drop-av-img" />
-                </div>
-                <div className="al-drop-meta">
+                </span>
+                <span className="al-drop-meta">
                   <span className="al-drop-uname">{displayName}</span>
                   <span className="al-drop-role">
                     <i className="bi bi-shield-fill-check" /> {displayRole}
                   </span>
-                </div>
+                </span>
               </div>
               <span className="al-sep" />
               <Link to="/Admin/Profile" className="al-ditem" onClick={() => setDropOpen(false)}>
@@ -176,9 +149,7 @@ export default function AdminLayout({ children, admin }) {
       {/* ══════ BODY ══════ */}
       <div className="al-body">
 
-        {sideOpen && (
-          <div className="al-sb-overlay" onClick={() => setSideOpen(false)} />
-        )}
+        {sideOpen && <div className="al-sb-overlay" onClick={() => setSideOpen(false)} />}
 
         <aside className={`al-sidebar ${sideOpen ? 'al-sidebar--open' : ''}`}>
           <button className="al-sb-close" onClick={() => setSideOpen(false)}>
