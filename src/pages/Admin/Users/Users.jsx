@@ -505,7 +505,7 @@ export default function Users() {
                             <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
                             <button
                               className="up-opt up-opt--e" title="Edit"
-                              onClick={e=>{ e.stopPropagation(); setEditUser(u) }}
+                              onClick={e=>{ e.stopPropagation(); navigate(`/Admin/Users/Edit/${u._id}`) }}
                             ><i className="bi bi-pencil-fill"/></button>
                             <button className="up-opt up-opt--l" title="Ledger">L</button>
                             <button
@@ -540,7 +540,7 @@ export default function Users() {
                                     <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
                                     <button
                                       className="up-opt up-opt--e" title="Edit"
-                                      onClick={()=>setEditUser(u)}
+                                      onClick={()=>navigate(`/Admin/Users/Edit/${u._id}`)}
                                     ><i className="bi bi-pencil-fill"/></button>
                                     <button className="up-opt up-opt--l" title="Ledger">L</button>
                                     <button

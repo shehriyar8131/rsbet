@@ -121,12 +121,24 @@ const updateUser = async (req, res) => {
     const user = await User.findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
 
-    const { username, type, credit, share, status } = req.body
-    if (username)             user.username = username.toLowerCase().trim()
-    if (type)                 user.type     = type
-    if (credit !== undefined) user.credit   = Number(credit)
-    if (share  !== undefined) user.share    = Number(share)
-    if (status)               user.isActive = status === 'active'
+    const {
+      username, type, credit, share, status,
+      isActive, bettingAllowed, phone, reference, note,
+      password, uplinkLimit, unlimitedBalance, autoDeposit,
+      maxBets,
+    } = req.body
+
+    if (username)                user.username        = username.toLowerCase().trim()
+    if (type)                    user.type            = type
+    if (credit    !== undefined) user.credit          = Number(credit)
+    if (share     !== undefined) user.share           = Number(share)
+    if (status)                  user.isActive        = status === 'active'
+    if (isActive  !== undefined) user.isActive        = Boolean(isActive)
+    if (bettingAllowed !== undefined) user.bettingAllowed = Boolean(bettingAllowed)
+    if (phone     !== undefined) user.phone           = phone
+    if (reference !== undefined) user.reference       = reference
+    if (note      !== undefined) user.note            = note
+    if (password  && password.length >= 6) user.password = password
 
     await user.save()
     res.status(200).json({ success:true, user })
