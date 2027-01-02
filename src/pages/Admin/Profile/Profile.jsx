@@ -4,6 +4,22 @@ import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
 import './Profile.css'
 
+const TYPE_LABELS = {
+  'owner'         : 'Owner',
+  'sub-owner'     : 'Sub-Owner',
+  'super-company' : 'Super Company',
+  'company'       : 'Company',
+  'super-admin'   : 'Super Admin',
+  'admin'         : 'Admin',
+  'super-partner' : 'Super Partner',
+  'partner'       : 'Partner',
+  'sub-partner'   : 'Sub-Partner',
+  'super-master'  : 'Super Master',
+  'master'        : 'Master',
+  'agent'         : 'Agent',
+  'bettor'        : 'Bettor',
+}
+
 export default function Profile() {
   const navigate          = useNavigate()
   const location          = useLocation()
@@ -82,7 +98,10 @@ export default function Profile() {
             <h3 className="pr-hero-name">
               {admin?.username ? admin.username.charAt(0).toUpperCase() + admin.username.slice(1) : ''}
             </h3>
-            <span className="pr-hero-badge"><i className="bi bi-shield-fill-check" /> Owner</span>
+            <span className="pr-hero-badge">
+              <i className="bi bi-shield-fill-check" />
+              {TYPE_LABELS[admin?.type] || TYPE_LABELS[admin?.role] || 'Owner'}
+            </span>
             <p className="pr-hero-since">
               Member since {admin?.createdAt
                 ? new Date(admin.createdAt).toLocaleDateString('en-PK', { year:'numeric', month:'long', day:'numeric' })
@@ -97,9 +116,9 @@ export default function Profile() {
           <div className="pr-rows">
             {[
               { label:'Username',       val: admin?.username ? admin.username.charAt(0).toUpperCase() + admin.username.slice(1) : '—' },
-              { label:'Role',           val: 'Owner',           gold: true },
-              { label:'Last Login',     val: admin?.lastLogin   ? new Date(admin.lastLogin).toLocaleString('en-PK')  : '—' },
-              { label:'Account Created',val: admin?.createdAt  ? new Date(admin.createdAt).toLocaleString('en-PK')  : '—' },
+              { label:'Role',           val: TYPE_LABELS[admin?.type] || TYPE_LABELS[admin?.role] || 'Owner', gold: true },
+              { label:'Last Login',     val: admin?.lastLogin  ? new Date(admin.lastLogin).toLocaleString('en-PK')  : '—' },
+              { label:'Account Created',val: admin?.createdAt  ? new Date(admin.createdAt).toLocaleString('en-PK') : '—' },
             ].map((r, i) => (
               <div className="pr-row" key={i}>
                 <span className="pr-row-lbl">{r.label}</span>

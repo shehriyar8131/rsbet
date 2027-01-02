@@ -3,6 +3,22 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import './AdminLayout.css'
 
+const TYPE_LABELS = {
+  'owner'         : 'Owner',
+  'sub-owner'     : 'Sub-Owner',
+  'super-company' : 'Super Company',
+  'company'       : 'Company',
+  'super-admin'   : 'Super Admin',
+  'admin'         : 'Admin',
+  'super-partner' : 'Super Partner',
+  'partner'       : 'Partner',
+  'sub-partner'   : 'Sub-Partner',
+  'super-master'  : 'Super Master',
+  'master'        : 'Master',
+  'agent'         : 'Agent',
+  'bettor'        : 'Bettor',
+}
+
 /* capitalize first letter of each word */
 const cap = (str) => str
   ? str.charAt(0).toUpperCase() + str.slice(1)
@@ -51,6 +67,7 @@ export default function AdminLayout({ children, admin }) {
   ]
 
   const displayName = cap(admin?.username) || 'Admin'
+  const displayRole = TYPE_LABELS[admin?.type] || TYPE_LABELS[admin?.role] || 'Owner'
 
   return (
     <div className="al-wrap">
@@ -88,7 +105,7 @@ export default function AdminLayout({ children, admin }) {
             </span>
             <span className="al-uinfo">
               <span className="al-uname">{displayName}</span>
-              <span className="al-urole">Owner</span>
+              <span className="al-urole">{displayRole}</span>
             </span>
             <i className={`bi bi-chevron-down al-arrow ${dropOpen ? 'al-arrow--up' : ''}`} />
           </button>
@@ -102,7 +119,7 @@ export default function AdminLayout({ children, admin }) {
                 <span className="al-drop-meta">
                   <span className="al-drop-uname">{displayName}</span>
                   <span className="al-drop-role">
-                    <i className="bi bi-shield-fill-check" /> Owner
+                    <i className="bi bi-shield-fill-check" /> {displayRole}
                   </span>
                 </span>
               </div>
