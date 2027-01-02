@@ -4,6 +4,7 @@ import Login          from './pages/Login/Login'
 import Dashboard      from './pages/Admin/Dashboard/Dashboard'
 import Profile        from './pages/Admin/Profile/Profile'
 import Users          from './pages/Admin/Users/Users'
+import UserView       from './pages/Admin/UserView/UserView'
 import CreateUser     from './pages/Admin/CreateUser/CreateUser'
 import UserDashboard  from './pages/User/Dashboard/UserDashboard'
 import NotFound       from './pages/NotFound/NotFound'
@@ -53,10 +54,11 @@ export default function App() {
         <Route path="/admin/login" element={<Navigate to="/User/Login" replace />} />
 
         {/* admin */}
-        <Route path="/Admin/Dashboard"  element={<Dashboard />} />
-        <Route path="/Admin/Profile"    element={<Profile />} />
-        <Route path="/Admin/Users"      element={<Users />} />
-        <Route path="/Create/User"      element={<CreateUser />} />
+        <Route path="/Admin/Dashboard"        element={<Dashboard />} />
+        <Route path="/Admin/Profile"          element={<Profile />} />
+        <Route path="/Admin/Users"            element={<Users />} />
+        <Route path="/Admin/Users/View/:id"   element={<UserView />} />
+        <Route path="/Create/User"            element={<CreateUser />} />
 
         {/* user */}
         <Route path="/User/Dashboard"   element={<UserDashboard />} />

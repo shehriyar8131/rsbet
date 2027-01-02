@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import AdminLayout from '../layout/AdminLayout'
 import './Users.css'
@@ -466,9 +466,16 @@ export default function Users() {
 
                         {/* Username — with expand ⓘ button (always visible, triggers detail box) */}
                         <td className="up-td-user">
-                          <span className={`up-uname ${!u.isActive ? 'up-uname--inactive' : u.type === 'bettor' ? 'up-uname--bettor' : ''}`}>
-                            {u.username}
-                          </span>
+                          {u.type !== 'bettor' ? (
+                            <Link
+                              className="up-uname up-uname--link"
+                              to={`/Admin/Users/View/${u._id}`}
+                            >
+                              {u.username}
+                            </Link>
+                          ) : (
+                            <span className="up-uname up-uname--bettor">{u.username}</span>
+                          )}
                           <button
                             className="up-info-btn"
                             title="Details"

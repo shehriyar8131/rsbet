@@ -145,4 +145,20 @@ const deleteUser = async (req, res) => {
   }
 }
 
-module.exports = { createUser, getUsers, getUser, toggleStatus, updateUser, deleteUser }
+/* ── GET /api/users/:id/downline — direct children of a user ── */
+const getUserDownline = async (req, res) => {
+  try {
+    const users = await User.find({
+      $or: [
+        { createdByUser  : req.params.id },
+        { createdByAdmin : req.params.id },
+        { createdBy      : req.params.id },
+      ]
+    }).select('-password').sort({ createdAt: -1 })
+    res.status(200).json({ success:true, users })
+  } catch (err) {
+    res.status(500).json({ success:false, message:err.message })
+  }
+}
+
+module.exports = { createUser, getUsers, getUser, toggleStatus, updateUser, deleteUser, getUserDownline }

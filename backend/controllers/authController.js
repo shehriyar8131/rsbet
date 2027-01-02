@@ -154,36 +154,44 @@ const getMe = async (req, res) => {
   try {
     const a = req.admin
 
-    /* always re-fetch from DB to get fresh dates */
-    let username  = a.username
-    let role      = a.role  || a.type || 'owner'
-    let type      = a.type  || a.role || 'owner'
-    let lastLogin = a.lastLogin  || null
-    let createdAt = a.createdAt  || null
+    /* always fetch fresh from DB so dates + share are accurate */
+    let doc = null
 
-    /* if dates missing — this is a non-bettor User acting as admin */
-    if (!createdAt) {
-      const userDoc = await User.findById(a._id).select('createdAt lastLogin type username')
-      if (userDoc) {
-        createdAt = userDoc.createdAt
-        lastLogin = userDoc.lastLogin
-        type      = userDoc.type
-        role      = userDoc.type
-        username  = userDoc.username
-      }
+    /* try Admin model first */
+    doc = await Admin.findById(a._id)
+    if (doc) {
+      return res.status(200).json({
+        success: true,
+        admin: {
+          id       : doc._id,
+          username : doc.username,
+          role     : doc.type  || doc.role || 'owner',
+          type     : doc.type  || doc.role || 'owner',
+          share    : doc.type === 'owner' ? 100 : (doc.share || 100),
+          lastLogin: doc.lastLogin  || null,
+          createdAt: doc.createdAt  || null,
+        },
+      })
     }
 
-    res.status(200).json({
-      success: true,
-      admin: {
-        id       : a._id,
-        username,
-        role,
-        type,
-        lastLogin,
-        createdAt,
-      },
-    })
+    /* not an Admin — must be a non-bettor User */
+    const userDoc = await User.findById(a._id)
+    if (userDoc) {
+      return res.status(200).json({
+        success: true,
+        admin: {
+          id       : userDoc._id,
+          username : userDoc.username,
+          role     : userDoc.type,
+          type     : userDoc.type,
+          share    : Number(userDoc.share ?? 0),
+          lastLogin: userDoc.lastLogin  || null,
+          createdAt: userDoc.createdAt  || null,
+        },
+      })
+    }
+
+    res.status(404).json({ success:false, message:'Account not found' })
   } catch (err) {
     res.status(500).json({ success:false, message: err.message })
   }

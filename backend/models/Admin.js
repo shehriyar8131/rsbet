@@ -10,11 +10,15 @@ const AdminSchema = new mongoose.Schema({
   },
   role: {
     type   : String,
-    default: 'owner',   // top-level admin is always owner
+    default: 'owner',
   },
   type: {
     type   : String,
-    default: 'owner',   // position in hierarchy
+    default: 'owner',
+  },
+  share: {
+    type   : Number,
+    default: 100,     // owner has 100% share by default
   },
   lastLogin: { type: Date },
   createdAt: { type: Date, default: Date.now },
