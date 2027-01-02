@@ -59,15 +59,15 @@ export default function AdminLayout({ children, admin }) {
 
   const at = (path) => location.pathname === path
 
-  const navLinks = [
-    { to: '/Admin/Dashboard',       icon: 'bi-grid-fill',         label: 'Dashboard',    ownerOnly: false },
-    { to: '/Admin/Users',           icon: 'bi-people-fill',       label: 'Users',        ownerOnly: false },
-    { to: '/Admin/Add/Currency',    icon: 'bi-currency-exchange', label: 'Add Currency', ownerOnly: true  },
-    { to: '/Admin/Add/Announcement',icon: 'bi-megaphone-fill',    label: 'Announcement', ownerOnly: true  },
-  ].filter(l => !l.ownerOnly || displayRole === 'Owner')
-
   const displayName = cap(admin?.username) || 'Admin'
   const displayRole = TYPE_LABELS[admin?.type] || TYPE_LABELS[admin?.role] || 'Owner'
+
+  const navLinks = [
+    { to: '/Admin/Dashboard',        icon: 'bi-grid-fill',         label: 'Dashboard',    ownerOnly: false },
+    { to: '/Admin/Users',            icon: 'bi-people-fill',       label: 'Users',        ownerOnly: false },
+    { to: '/Admin/Add/Currency',     icon: 'bi-currency-exchange', label: 'Add Currency', ownerOnly: true  },
+    { to: '/Admin/Add/Announcement', icon: 'bi-megaphone-fill',    label: 'Announcement', ownerOnly: true  },
+  ].filter(l => !l.ownerOnly || displayRole === 'Owner')
 
   return (
     <div className="al-wrap">
