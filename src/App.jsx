@@ -10,6 +10,7 @@ import UserView       from './pages/Admin/UserView/UserView'
 import CreateUser     from './pages/Admin/CreateUser/CreateUser'
 import EditUser       from './pages/Admin/EditUser/EditUser'
 import CurrencyPage   from './pages/Admin/Currency/Currency'
+import AnnouncementPage from './pages/Admin/Announcement/Announcement'
 import UserDashboard  from './pages/User/Dashboard/UserDashboard'
 import NotFound       from './pages/NotFound/NotFound'
 
@@ -51,7 +52,8 @@ export default function App() {
         <Route path="/Admin/Users/View/:id"  element={<AdminRoute><UserView   /></AdminRoute>} />
         <Route path="/Admin/Users/Edit/:id"  element={<AdminRoute><EditUser     /></AdminRoute>} />
         <Route path="/Create/User"           element={<AdminRoute><CreateUser   /></AdminRoute>} />
-        <Route path="/Admin/Add/Currency"    element={<AdminRoute><CurrencyPage /></AdminRoute>} />
+        <Route path="/Admin/Add/Currency"       element={<AdminRoute><CurrencyPage     /></AdminRoute>} />
+        <Route path="/Admin/Add/Announcement"   element={<AdminRoute><AnnouncementPage /></AdminRoute>} />
 
         {/* ── user protected ── */}
         <Route path="/User/Dashboard"        element={<UserRoute><UserDashboard /></UserRoute>} />

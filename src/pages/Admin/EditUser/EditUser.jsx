@@ -386,16 +386,14 @@ export default function EditUser() {
 
         </div>
 
-        {/* ── FOOTER ── */}
+        {/* ── FOOTER — save visible to ALL, non-owner saves only password ── */}
         <div className="eu-footer">
-          {isOwner && (
-            <button className="eu-save" onClick={save} disabled={saving}>
-              {saving
-                ? <><span className="eu-spin"/> Saving…</>
-                : <><i className="bi bi-check-lg"/> Save Changes</>
-              }
-            </button>
-          )}
+          <button className="eu-save" onClick={save} disabled={saving}>
+            {saving
+              ? <><span className="eu-spin"/> Saving…</>
+              : <><i className="bi bi-check-lg"/> {isOwner ? 'Save Changes' : 'Save Password'}</>
+            }
+          </button>
           <button className="eu-cancel" onClick={()=>navigate(-1)}>
             <i className="bi bi-x-lg"/> {isOwner ? 'Cancel' : 'Back'}
           </button>
