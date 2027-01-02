@@ -62,6 +62,7 @@ const UserSchema = new mongoose.Schema({
   phone:          { type: String,  default: '' },
   reference:      { type: String,  default: '' },
   note:           { type: String,  default: '' },
+  currency:       { type: String,  default: 'PKR' },
   createdBy:      { type: mongoose.Schema.Types.ObjectId, ref: 'User',  default: null },
   createdByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
   createdByUser:  { type: mongoose.Schema.Types.ObjectId, ref: 'User',  default: null },

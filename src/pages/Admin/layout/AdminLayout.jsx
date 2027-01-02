@@ -60,10 +60,9 @@ export default function AdminLayout({ children, admin }) {
   const at = (path) => location.pathname === path
 
   const navLinks = [
-    { to: '/Admin/Dashboard', icon: 'bi-grid-fill',      label: 'Dashboard' },
-    { to: '/Admin/Users',     icon: 'bi-people-fill',    label: 'Users'     },
-    { to: '#',                icon: 'bi-bar-chart-fill', label: 'Bets'      },
-    { to: '#',                icon: 'bi-cash-stack',     label: 'Finance'   },
+    { to: '/Admin/Dashboard',    icon: 'bi-grid-fill',        label: 'Dashboard'    },
+    { to: '/Admin/Users',        icon: 'bi-people-fill',      label: 'Users'        },
+    { to: '/Admin/Add/Currency', icon: 'bi-currency-exchange',label: 'Add Currency' },
   ]
 
   const displayName = cap(admin?.username) || 'Admin'

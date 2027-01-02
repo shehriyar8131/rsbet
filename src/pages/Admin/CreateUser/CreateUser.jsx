@@ -39,19 +39,20 @@ export default function CreateUser() {
   const [busy,     setBusy]     = useState(false)
   const [copied,   setCopied]   = useState(false)
   const [showPass, setShowPass] = useState(false)
+  const [currencies, setCurrencies] = useState([])
   const [form, setForm] = useState({
     username:'', password:'',
-    type:'',            // blank — must select
-    isActive:false,     // unchecked by default
+    type:'',
+    isActive:false,
     bettingAllowed:false,
     share:'',
+    currency:'',
     phone:'', reference:'', note:'',
   })
   const token = localStorage.getItem('adminToken')
   const set   = (k,v) => setForm(f=>({...f,[k]:v}))
 
   const creatorType  = admin?.type || 'owner'
-  /* creator share: owner = 100, others = their own share */
   const creatorShare = admin?.type === 'owner' || !admin?.type
     ? 100
     : Number(admin?.share ?? 0)
@@ -65,6 +66,11 @@ export default function CreateUser() {
         if(d.success) setAdmin(d.admin)
         else navigate('/User/Login')
       }).catch(()=>navigate('/User/Login'))
+    /* fetch active currencies */
+    fetch('/api/currencies',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
+      .then(r=>r.json()).then(d=>{
+        if(d.success) setCurrencies((d.currencies||[]).filter(c=>c.isActive))
+      }).catch(()=>{})
   },[])
 
   const handleGenerate = () => { set('password',genPass()); setShowPass(true) }
@@ -176,8 +182,31 @@ export default function CreateUser() {
               </div>
             </div>
 
-            {/* DOWNLINE SHARE — only for non-bettor */}
-            {isAdminType && (
+            {/* CURRENCY — only if currencies exist */}
+            {currencies.length > 0 && (
+              <div className="cu-row-item">
+                <label className="cu-lbl">Currency</label>
+                <div className="cu-field-wrap">
+                  <div className="cu-field">
+                    <i className="bi bi-currency-exchange"/>
+                    <select
+                      value={form.currency}
+                      onChange={e=>set('currency',e.target.value)}
+                      style={{flex:1,background:'transparent',border:'none',outline:'none',color:form.currency?'#fff':'rgba(200,175,255,.35)',fontFamily:'inherit',fontSize:'.85rem',cursor:'pointer'}}
+                    >
+                      <option value="">— Select Currency —</option>
+                      {currencies.map(c=>(
+                        <option key={c._id} value={c.name} style={{background:'#0e0025',color:'#fff'}}>
+                          {c.name}{c.symbol ? ` (${c.symbol})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* DOWNLINE SHARE — only for non-bettor */}            {isAdminType && (
               <div className="cu-row-item">
                 <label className="cu-lbl">Downline Share</label>
                 <div className="cu-field-wrap">
