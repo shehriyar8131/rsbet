@@ -60,19 +60,13 @@ export default function EditUser() {
     : Number(admin?.share ?? 0)
 
   const isAdminType = form.type !== '' && form.type !== 'bettor'
+  const isOwner     = admin?.type === 'owner' || admin?.role === 'owner'
 
   useEffect(()=>{
     if(!token){ navigate('/User/Login'); return }
     fetch('/api/auth/me',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
       .then(r=>r.json()).then(d=>{
-        if(d.success){
-          setAdmin(d.admin)
-          /* non-owner cannot edit */
-          if(d.admin?.type !== 'owner' && d.admin?.role !== 'owner'){
-            toast.error('Only Owner can edit users')
-            navigate('/Admin/Users')
-          }
-        }
+        if(d.success) setAdmin(d.admin)
       }).catch(()=>{})
     fetch('/api/currencies',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
       .then(r=>r.json()).then(d=>{ if(d.success) setCurrencies((d.currencies||[]).filter(c=>c.isActive)) })
@@ -151,7 +145,14 @@ export default function EditUser() {
         {/* ── BREADCRUMB ── */}
         <div className="eu-breadcrumb">
           <Link to="/Admin/Users" className="eu-bc-link">← Back to Users</Link>
-          <span className="eu-bc-title">Edit {cap(user?.username)}</span>
+          <span className="eu-bc-title">
+            {isOwner ? 'Edit' : 'View'} {cap(user?.username)}
+          </span>
+          {!isOwner && (
+            <span className="eu-readonly-badge">
+              <i className="bi bi-eye-fill"/> View Only
+            </span>
+          )}
         </div>
 
         <div className="eu-body">
@@ -170,33 +171,41 @@ export default function EditUser() {
               {/* Username */}
               <div className="eu-row">
                 <label>Username</label>
-                <div className="eu-field-box">
+                <div className={`eu-field-box ${!isOwner?'eu-field-box--ro':''}`}>
                   <input className="eu-inp" value={form.username}
-                    onChange={e=>set('username',e.target.value)} placeholder="Username"/>
-                  <button className="eu-field-btn" title="Edit username">
-                    <i className="bi bi-pencil-fill"/>
-                  </button>
+                    onChange={e=>isOwner && set('username',e.target.value)}
+                    readOnly={!isOwner}
+                    placeholder="Username"/>
+                  {isOwner && (
+                    <button className="eu-field-btn" title="Edit username">
+                      <i className="bi bi-pencil-fill"/>
+                    </button>
+                  )}
                 </div>
               </div>
 
               {/* Type — editable dropdown */}
               <div className="eu-row">
                 <label>Type</label>
-                <div className="eu-field-box">
-                  <select className="eu-select" value={form.type}
-                    onChange={e=>{set('type',e.target.value); set('share','');}}>
-                    <option value="">— Select Type —</option>
-                    {ALL_TYPES.filter(t => t !== 'owner').map(t=>(
-                      <option key={t} value={t}>{TYPE_LABELS[t]}</option>
-                    ))}
-                  </select>
-                </div>
+                {isOwner ? (
+                  <div className="eu-field-box">
+                    <select className="eu-select" value={form.type}
+                      onChange={e=>{set('type',e.target.value); set('share','');}}>
+                      <option value="">— Select Type —</option>
+                      {ALL_TYPES.filter(t => t !== 'owner').map(t=>(
+                        <option key={t} value={t}>{TYPE_LABELS[t]}</option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <span className="eu-val">{TYPE_LABELS[form.type]||form.type}</span>
+                )}
               </div>
 
               {/* Currency */}
               <div className="eu-row">
                 <label>Currency</label>
-                {currencies.length > 0 ? (
+                {isOwner && currencies.length > 0 ? (
                   <div className="eu-field-box">
                     <select className="eu-select" value={form.currency}
                       onChange={e=>set('currency',e.target.value)}>
@@ -210,8 +219,10 @@ export default function EditUser() {
                   </div>
                 ) : (
                   <span className="eu-val eu-dim">
-                    {form.currency||'None — '}
-                    <Link to="/Admin/Add/Currency" className="eu-add-link">Add Currency</Link>
+                    {form.currency || '—'}
+                    {isOwner && !form.currency &&
+                      <Link to="/Admin/Add/Currency" className="eu-add-link"> Add Currency</Link>
+                    }
                   </span>
                 )}
               </div>
@@ -233,15 +244,18 @@ export default function EditUser() {
                       </div>
                     </div>
                   )}
-                  <div className="eu-field-box">
-                    <input className="eu-inp" type={showPass?'text':'password'}
-                      placeholder="New password (leave blank to keep)"
-                      value={form.password} onChange={e=>set('password',e.target.value)}/>
-                    <button className="eu-field-btn" type="button"
-                      onClick={()=>setShowPass(p=>!p)}>
-                      <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
-                    </button>
-                  </div>
+                  {/* new password — only owner */}
+                  {isOwner && (
+                    <div className="eu-field-box">
+                      <input className="eu-inp" type={showPass?'text':'password'}
+                        placeholder="New password (leave blank to keep)"
+                        value={form.password} onChange={e=>set('password',e.target.value)}/>
+                      <button className="eu-field-btn" type="button"
+                        onClick={()=>setShowPass(p=>!p)}>
+                        <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -250,23 +264,27 @@ export default function EditUser() {
                 <div className="eu-row">
                   <label>
                     Downline Share
-                    <span className="eu-lbl-hint"> (max {creatorShare}%)</span>
+                    {isOwner && <span className="eu-lbl-hint"> (max {creatorShare}%)</span>}
                   </label>
                   <div className="eu-share-col">
-                    <div className="eu-field-box eu-field-box--sm">
+                    <div className={`eu-field-box eu-field-box--sm ${!isOwner?'eu-field-box--ro':''}`}>
                       <input className="eu-inp" type="number"
                         min="0" max={creatorShare} step="1"
                         placeholder="0"
                         value={form.share}
+                        readOnly={!isOwner}
                         onChange={e=>{
+                          if(!isOwner) return
                           const v = Math.min(Math.max(0,Number(e.target.value)),creatorShare)
                           set('share', v)
                         }}/>
                       <span className="eu-pct-badge">%</span>
                     </div>
-                    <span className="eu-share-hint-txt">
-                      Max allowed: 0 – {creatorShare}
-                    </span>
+                    {isOwner && (
+                      <span className="eu-share-hint-txt">
+                        Max allowed: 0 – {creatorShare}
+                      </span>
+                    )}
                   </div>
                 </div>
               )}
@@ -274,9 +292,9 @@ export default function EditUser() {
               {/* IsActive */}
               <div className="eu-row">
                 <label>IsActive</label>
-                <label className="eu-check">
-                  <input type="checkbox" checked={form.isActive}
-                    onChange={e=>set('isActive',e.target.checked)}/>
+                <label className={`eu-check ${!isOwner?'eu-check--ro':''}`}>
+                  <input type="checkbox" checked={form.isActive} disabled={!isOwner}
+                    onChange={e=>isOwner&&set('isActive',e.target.checked)}/>
                   <span className="eu-check-box"/>
                 </label>
               </div>
@@ -284,9 +302,9 @@ export default function EditUser() {
               {/* Betting Allowed */}
               <div className="eu-row">
                 <label>Betting Allowed</label>
-                <label className="eu-check">
-                  <input type="checkbox" checked={form.bettingAllowed}
-                    onChange={e=>set('bettingAllowed',e.target.checked)}/>
+                <label className={`eu-check ${!isOwner?'eu-check--ro':''}`}>
+                  <input type="checkbox" checked={form.bettingAllowed} disabled={!isOwner}
+                    onChange={e=>isOwner&&set('bettingAllowed',e.target.checked)}/>
                   <span className="eu-check-box"/>
                 </label>
               </div>
@@ -294,9 +312,9 @@ export default function EditUser() {
               {/* Auto Deposit */}
               <div className="eu-row">
                 <label>Auto Deposit/Withdraw<br/><small>(for downline)</small></label>
-                <label className="eu-check">
-                  <input type="checkbox" checked={form.autoDeposit}
-                    onChange={e=>set('autoDeposit',e.target.checked)}/>
+                <label className={`eu-check ${!isOwner?'eu-check--ro':''}`}>
+                  <input type="checkbox" checked={form.autoDeposit} disabled={!isOwner}
+                    onChange={e=>isOwner&&set('autoDeposit',e.target.checked)}/>
                   <span className="eu-check-box"/>
                 </label>
               </div>
@@ -305,16 +323,17 @@ export default function EditUser() {
               <div className="eu-row">
                 <label>Upline Limit</label>
                 <input className="eu-inp eu-inp--sm" type="number"
-                  value={form.uplinkLimit} onChange={e=>set('uplinkLimit',e.target.value)}/>
+                  value={form.uplinkLimit} readOnly={!isOwner}
+                  onChange={e=>isOwner&&set('uplinkLimit',e.target.value)}/>
               </div>
               <p className="eu-hint">-1 = Unlimited. When this account owes its upline this much, its users can't bet.</p>
 
               {/* Unlimited Balance */}
               <div className="eu-row">
                 <label>Unlimited Balance</label>
-                <label className="eu-check">
-                  <input type="checkbox" checked={form.unlimitedBalance}
-                    onChange={e=>set('unlimitedBalance',e.target.checked)}/>
+                <label className={`eu-check ${!isOwner?'eu-check--ro':''}`}>
+                  <input type="checkbox" checked={form.unlimitedBalance} disabled={!isOwner}
+                    onChange={e=>isOwner&&set('unlimitedBalance',e.target.checked)}/>
                   <span className="eu-check-box"/>
                   <span className="eu-check-lbl">Can give any credit / cash to its users</span>
                 </label>
@@ -324,21 +343,24 @@ export default function EditUser() {
               <div className="eu-row">
                 <label>Phone</label>
                 <input className="eu-inp" type="tel" value={form.phone}
-                  onChange={e=>set('phone',e.target.value)}/>
+                  readOnly={!isOwner}
+                  onChange={e=>isOwner&&set('phone',e.target.value)}/>
               </div>
 
               {/* Reference */}
               <div className="eu-row">
                 <label>Reference</label>
                 <input className="eu-inp" value={form.reference}
-                  onChange={e=>set('reference',e.target.value)}/>
+                  readOnly={!isOwner}
+                  onChange={e=>isOwner&&set('reference',e.target.value)}/>
               </div>
 
               {/* Notes */}
               <div className="eu-row eu-row--top">
                 <label>Notes</label>
                 <textarea className="eu-textarea" rows={3} value={form.note}
-                  onChange={e=>set('note',e.target.value)}/>
+                  readOnly={!isOwner}
+                  onChange={e=>isOwner&&set('note',e.target.value)}/>
               </div>
 
             </div>
@@ -367,14 +389,16 @@ export default function EditUser() {
 
         {/* ── FOOTER ── */}
         <div className="eu-footer">
-          <button className="eu-save" onClick={save} disabled={saving}>
-            {saving
-              ? <><span className="eu-spin"/> Saving…</>
-              : <><i className="bi bi-check-lg"/> Save Changes</>
-            }
-          </button>
+          {isOwner && (
+            <button className="eu-save" onClick={save} disabled={saving}>
+              {saving
+                ? <><span className="eu-spin"/> Saving…</>
+                : <><i className="bi bi-check-lg"/> Save Changes</>
+              }
+            </button>
+          )}
           <button className="eu-cancel" onClick={()=>navigate(-1)}>
-            <i className="bi bi-x-lg"/> Cancel
+            <i className="bi bi-x-lg"/> {isOwner ? 'Cancel' : 'Back'}
           </button>
         </div>
 

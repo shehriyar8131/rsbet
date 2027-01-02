@@ -505,12 +505,10 @@ export default function Users() {
                         <td className="up-th-desk-opts">
                           <div className="up-opts">
                             <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
-                            {isOwner && (
-                              <button
-                                className="up-opt up-opt--e" title="Edit"
-                                onClick={e=>{ e.stopPropagation(); navigate(`/Admin/Users/Edit/${u._id}`) }}
-                              ><i className="bi bi-pencil-fill"/></button>
-                            )}
+                            <button
+                              className="up-opt up-opt--e" title="Edit / View"
+                              onClick={e=>{ e.stopPropagation(); navigate(`/Admin/Users/Edit/${u._id}`) }}
+                            ><i className="bi bi-pencil-fill"/></button>
                             <button className="up-opt up-opt--l" title="Ledger">L</button>
                             <button
                               className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
@@ -546,12 +544,10 @@ export default function Users() {
                                   <span>Options</span>
                                   <div className="up-opts">
                                     <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
-                                    {isOwner && (
-                                      <button
-                                        className="up-opt up-opt--e" title="Edit"
-                                        onClick={()=>navigate(`/Admin/Users/Edit/${u._id}`)}
-                                      ><i className="bi bi-pencil-fill"/></button>
-                                    )}
+                                    <button
+                                      className="up-opt up-opt--e" title="Edit / View"
+                                      onClick={()=>navigate(`/Admin/Users/Edit/${u._id}`)}
+                                    ><i className="bi bi-pencil-fill"/></button>
                                     <button className="up-opt up-opt--l" title="Ledger">L</button>
                                     <button
                                       className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
