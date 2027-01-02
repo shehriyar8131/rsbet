@@ -13,6 +13,12 @@ const TYPE_LABELS = {
   'super-master':'Super Master','master':'Master','agent':'Agent','bettor':'Bettor',
 }
 
+/* all types in hierarchy order */
+const ALL_TYPES = [
+  'owner','sub-owner','super-company','company','super-admin','admin',
+  'super-partner','partner','sub-partner','super-master','master','agent','bettor',
+]
+
 const MAX_BET_LIMITS = {
   cricket:5000000, fancy:200000, bookmaker:5000000,
   soccer:500000, tennis:500000, horseRacing:100000,
@@ -48,16 +54,20 @@ export default function EditUser() {
   const set    = (k,v) => setForm(f=>({...f,[k]:v}))
   const setBet = (k,v) => setForm(f=>({...f,maxBets:{...f.maxBets,[k]:Number(v)}}))
 
+  /* creator's share limit */
+  const creatorShare = admin?.type === 'owner' || !admin?.type
+    ? 100
+    : Number(admin?.share ?? 0)
+
+  const isAdminType = form.type !== '' && form.type !== 'bettor'
+
   useEffect(()=>{
     if(!token){ navigate('/User/Login'); return }
-    /* fetch admin info */
     fetch('/api/auth/me',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
       .then(r=>r.json()).then(d=>{ if(d.success) setAdmin(d.admin) }).catch(()=>{})
-    /* fetch currencies */
     fetch('/api/currencies',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
       .then(r=>r.json()).then(d=>{ if(d.success) setCurrencies((d.currencies||[]).filter(c=>c.isActive)) })
       .catch(()=>{})
-    /* fetch user */
     fetchUser()
   },[id])
 
@@ -69,20 +79,20 @@ export default function EditUser() {
       setUser(d.user)
       setForm(f=>({
         ...f,
-        username        : d.user.username       || '',
-        type            : d.user.type           || '',
-        credit          : d.user.credit         || 0,
-        share           : d.user.share          || 0,
-        currency        : d.user.currency       || '',
-        isActive        : d.user.isActive       ?? false,
-        bettingAllowed  : d.user.bettingAllowed ?? false,
-        autoDeposit     : d.user.autoDeposit    ?? false,
+        username        : d.user.username         || '',
+        type            : d.user.type             || '',
+        credit          : d.user.credit           || 0,
+        share           : d.user.share            || 0,
+        currency        : d.user.currency         || '',
+        isActive        : d.user.isActive         ?? false,
+        bettingAllowed  : d.user.bettingAllowed   ?? false,
+        autoDeposit     : d.user.autoDeposit      ?? false,
         unlimitedBalance: d.user.unlimitedBalance ?? false,
-        uplinkLimit     : d.user.uplinkLimit    ?? -1,
-        phone           : d.user.phone          || '',
-        reference       : d.user.reference      || '',
-        note            : d.user.note           || '',
-        plainPassword   : d.user.plainPassword  || '',
+        uplinkLimit     : d.user.uplinkLimit      ?? -1,
+        phone           : d.user.phone            || '',
+        reference       : d.user.reference        || '',
+        note            : d.user.note             || '',
+        plainPassword   : d.user.plainPassword    || '',
         password        : '',
       }))
     }catch(err){
@@ -96,6 +106,7 @@ export default function EditUser() {
     try{
       const payload = {...form}
       if(!payload.password) delete payload.password
+      delete payload.plainPassword
       const res = await fetch(`/api/users/${id}`,{
         method:'PUT',
         headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -105,6 +116,7 @@ export default function EditUser() {
       const d = await res.json()
       if(!res.ok) throw new Error(d.message)
       toast.success('User updated!')
+      fetchUser()  // refresh plainPassword after save
     }catch(err){ toast.error(err.message) }
     finally{ setSaving(false) }
   }
@@ -119,20 +131,15 @@ export default function EditUser() {
     <AdminLayout admin={admin}>
       <div className="eu-page">
 
-        {/* top tabs + action buttons */}
+        {/* ── TOP TABS ── */}
         <div className="eu-tabs">
           {['Edit User','Ledger','Bets','Profit Loss','Current Position'].map((t,i)=>(
             <button key={t} className={`eu-tab ${i===0?'eu-tab--on':''}`}>{t}</button>
           ))}
-          <div className="eu-tabs-actions">
-            <button className="eu-act-btn eu-act-btn--c" title="Cash / Credit">C</button>
-            <button className="eu-act-btn eu-act-btn--l" title="Ledger">L</button>
-            <button className="eu-act-btn eu-act-btn--s" title="Statement">S</button>
-          </div>
           <span className="eu-tabs-username">{cap(user?.username)}</span>
         </div>
 
-        {/* breadcrumb */}
+        {/* ── BREADCRUMB ── */}
         <div className="eu-breadcrumb">
           <Link to="/Admin/Users" className="eu-bc-link">← Back to Users</Link>
           <span className="eu-bc-title">Edit {cap(user?.username)}</span>
@@ -140,7 +147,7 @@ export default function EditUser() {
 
         <div className="eu-body">
 
-          {/* ── LEFT PANEL ── */}
+          {/* ══ LEFT PANEL ══ */}
           <div className="eu-panel">
             <div className="eu-panel-hd">Edit Client — <strong>{cap(user?.username)}</strong></div>
             <div className="eu-rows">
@@ -156,30 +163,35 @@ export default function EditUser() {
                 <label>Username</label>
                 <div className="eu-field-box">
                   <input className="eu-inp" value={form.username}
-                    onChange={e=>set('username',e.target.value)}/>
-                  <button className="eu-field-btn" title="Edit">
+                    onChange={e=>set('username',e.target.value)} placeholder="Username"/>
+                  <button className="eu-field-btn" title="Edit username">
                     <i className="bi bi-pencil-fill"/>
                   </button>
                 </div>
               </div>
 
-              {/* Type */}
+              {/* Type — editable dropdown */}
               <div className="eu-row">
                 <label>Type</label>
-                <span className="eu-val">{TYPE_LABELS[form.type]||form.type}</span>
+                <div className="eu-field-box">
+                  <select className="eu-select" value={form.type}
+                    onChange={e=>{set('type',e.target.value); set('share','');}}>
+                    <option value="">— Select Type —</option>
+                    {ALL_TYPES.filter(t => t !== 'owner').map(t=>(
+                      <option key={t} value={t}>{TYPE_LABELS[t]}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              {/* Currency — dynamic from DB */}
+              {/* Currency */}
               <div className="eu-row">
                 <label>Currency</label>
                 {currencies.length > 0 ? (
                   <div className="eu-field-box">
-                    <select
-                      className="eu-select"
-                      value={form.currency}
-                      onChange={e=>set('currency',e.target.value)}
-                    >
-                      <option value="">— Select —</option>
+                    <select className="eu-select" value={form.currency}
+                      onChange={e=>set('currency',e.target.value)}>
+                      <option value="">— Select Currency —</option>
                       {currencies.map(c=>(
                         <option key={c._id} value={c.name}>
                           {c.name}{c.symbol?` (${c.symbol})`:''}
@@ -189,60 +201,66 @@ export default function EditUser() {
                   </div>
                 ) : (
                   <span className="eu-val eu-dim">
-                    {form.currency || 'No currencies — '}
-                    {!form.currency &&
-                      <Link to="/Admin/Add/Currency" className="eu-add-link">Add Currency</Link>
-                    }
+                    {form.currency||'None — '}
+                    <Link to="/Admin/Add/Currency" className="eu-add-link">Add Currency</Link>
                   </span>
                 )}
               </div>
 
-              {/* Password — current shown + new password field */}
+              {/* Password */}
               <div className="eu-row">
                 <label>Password</label>
                 <div className="eu-pass-col">
-                  {/* current password */}
                   {form.plainPassword && (
                     <div className="eu-current-pass">
                       <span className="eu-curr-lbl">Current:</span>
                       <div className="eu-field-box eu-field-box--sm">
-                        <input
-                          className="eu-inp"
-                          type={showPass ? 'text' : 'password'}
-                          value={form.plainPassword}
-                          readOnly
-                        />
-                        <button
-                          className="eu-field-btn"
-                          type="button"
-                          onClick={()=>setShowPass(p=>!p)}
-                          title={showPass?'Hide':'Show'}
-                        >
+                        <input className="eu-inp" type={showPass?'text':'password'}
+                          value={form.plainPassword} readOnly/>
+                        <button className="eu-field-btn" type="button"
+                          onClick={()=>setShowPass(p=>!p)}>
                           <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
                         </button>
                       </div>
                     </div>
                   )}
-                  {/* new password */}
                   <div className="eu-field-box">
-                    <input
-                      className="eu-inp eu-inp--pass"
-                      type={showPass?'text':'password'}
+                    <input className="eu-inp" type={showPass?'text':'password'}
                       placeholder="New password (leave blank to keep)"
-                      value={form.password}
-                      onChange={e=>set('password',e.target.value)}
-                    />
-                    <button
-                      className="eu-field-btn"
-                      type="button"
-                      onClick={()=>setShowPass(p=>!p)}
-                      title={showPass?'Hide password':'Show password'}
-                    >
+                      value={form.password} onChange={e=>set('password',e.target.value)}/>
+                    <button className="eu-field-btn" type="button"
+                      onClick={()=>setShowPass(p=>!p)}>
                       <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
                     </button>
                   </div>
                 </div>
               </div>
+
+              {/* Downline Share — only for non-bettor */}
+              {isAdminType && (
+                <div className="eu-row">
+                  <label>
+                    Downline Share
+                    <span className="eu-lbl-hint"> (max {creatorShare}%)</span>
+                  </label>
+                  <div className="eu-share-col">
+                    <div className="eu-field-box eu-field-box--sm">
+                      <input className="eu-inp" type="number"
+                        min="0" max={creatorShare} step="1"
+                        placeholder="0"
+                        value={form.share}
+                        onChange={e=>{
+                          const v = Math.min(Math.max(0,Number(e.target.value)),creatorShare)
+                          set('share', v)
+                        }}/>
+                      <span className="eu-pct-badge">%</span>
+                    </div>
+                    <span className="eu-share-hint-txt">
+                      Max allowed: 0 – {creatorShare}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* IsActive */}
               <div className="eu-row">
@@ -274,7 +292,7 @@ export default function EditUser() {
                 </label>
               </div>
 
-              {/* Uplink Limit */}
+              {/* Upline Limit */}
               <div className="eu-row">
                 <label>Upline Limit</label>
                 <input className="eu-inp eu-inp--sm" type="number"
@@ -292,7 +310,6 @@ export default function EditUser() {
                   <span className="eu-check-lbl">Can give any credit / cash to its users</span>
                 </label>
               </div>
-              <p className="eu-hint">It can also give this option to its own downline. Unticking removes it from everyone below too.</p>
 
               {/* Phone */}
               <div className="eu-row">
@@ -318,7 +335,7 @@ export default function EditUser() {
             </div>
           </div>
 
-          {/* ── RIGHT PANEL — Max Bet Sizes ── */}
+          {/* ══ RIGHT PANEL — Max Bet Sizes ══ */}
           <div className="eu-panel">
             <div className="eu-panel-hd">Max Bet Sizes</div>
             <div className="eu-rows">
@@ -330,9 +347,7 @@ export default function EditUser() {
                       min={100} max={MAX_BET_LIMITS[key]}
                       value={form.maxBets[key]}
                       onChange={e=>setBet(key,e.target.value)}/>
-                    <span className="eu-bet-hint">
-                      Min: 100 · Max: {MAX_BET_LIMITS[key].toLocaleString()}
-                    </span>
+                    <span className="eu-bet-hint">Min: 100 · Max: {MAX_BET_LIMITS[key].toLocaleString()}</span>
                   </div>
                 </div>
               ))}
@@ -341,7 +356,7 @@ export default function EditUser() {
 
         </div>
 
-        {/* footer */}
+        {/* ── FOOTER ── */}
         <div className="eu-footer">
           <button className="eu-save" onClick={save} disabled={saving}>
             {saving
