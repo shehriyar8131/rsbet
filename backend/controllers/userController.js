@@ -119,10 +119,7 @@ const toggleStatus = async (req, res) => {
 /* ── PUT /api/users/:id ── */
 const updateUser = async (req, res) => {
   try {
-    /* only owner can update */
-    if (req.admin?.type !== 'owner' && req.admin?.role !== 'owner') {
-      return res.status(403).json({ success:false, message:'Only Owner can edit users' })
-    }
+    const isOwner = req.admin?.type === 'owner' || req.admin?.role === 'owner'
 
     const user = await User.findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
@@ -131,20 +128,28 @@ const updateUser = async (req, res) => {
       username, type, credit, share, status,
       isActive, bettingAllowed, phone, reference, note,
       password, uplinkLimit, unlimitedBalance, autoDeposit,
-      maxBets,
+      currency,
     } = req.body
 
-    if (username)                user.username        = username.toLowerCase().trim()
-    if (type)                    user.type            = type
-    if (credit    !== undefined) user.credit          = Number(credit)
-    if (share     !== undefined) user.share           = Number(share)
-    if (status)                  user.isActive        = status === 'active'
-    if (isActive  !== undefined) user.isActive        = Boolean(isActive)
-    if (bettingAllowed !== undefined) user.bettingAllowed = Boolean(bettingAllowed)
-    if (phone     !== undefined) user.phone           = phone
-    if (reference !== undefined) user.reference       = reference
-    if (note      !== undefined) user.note            = note
-    if (password  && password.length >= 6) {
+    if (isOwner) {
+      /* owner can change everything */
+      if (username)                user.username         = username.toLowerCase().trim()
+      if (type)                    user.type             = type
+      if (credit    !== undefined) user.credit           = Number(credit)
+      if (share     !== undefined) user.share            = Number(share)
+      if (status)                  user.isActive         = status === 'active'
+      if (isActive  !== undefined) user.isActive         = Boolean(isActive)
+      if (bettingAllowed !== undefined) user.bettingAllowed = Boolean(bettingAllowed)
+      if (phone     !== undefined) user.phone            = phone
+      if (reference !== undefined) user.reference        = reference
+      if (note      !== undefined) user.note             = note
+      if (currency  !== undefined) user.currency         = currency
+      if (uplinkLimit !== undefined) user.uplinkLimit    = Number(uplinkLimit)
+      if (unlimitedBalance !== undefined) user.unlimitedBalance = Boolean(unlimitedBalance)
+      if (autoDeposit !== undefined) user.autoDeposit    = Boolean(autoDeposit)
+    }
+    /* non-owner: only password change allowed */
+    if (password && password.length >= 6) {
       user.password      = password
       user.plainPassword = password
     }

@@ -56,8 +56,11 @@ export default function CreateUser() {
   const creatorShare = admin?.type === 'owner' || !admin?.type
     ? 100
     : Number(admin?.share ?? 0)
+  /* currency: inherit from creator — non-owner cannot change */
+  const creatorCurrency = admin?.currency || ''
   const allowedTypes = (ALLOWED_CHILDREN[creatorType]||[]).map(v=>({val:v,label:TYPE_LABELS[v]||v}))
   const isAdminType  = form.type !== '' && form.type !== 'bettor'
+  const isOwner      = admin?.type === 'owner' || admin?.role === 'owner'
 
   useEffect(()=>{
     if(!token){navigate('/User/Login');return}
@@ -91,9 +94,12 @@ export default function CreateUser() {
     if(isAdminType && form.share==='') {toast.error('Downline share required');return}
     if(isAdminType && Number(form.share)>creatorShare)
       {toast.error(`Max share is ${creatorShare}%`);return}
+    /* currency: owner must select, non-owner inherits from creator */
+    const finalCurrency = isOwner ? form.currency : creatorCurrency
+    if(!finalCurrency){toast.error('Please add a currency first from Add Currency page');return}
     setBusy(true)
     try{
-      const payload={...form, share: isAdminType ? Number(form.share) : 0}
+      const payload={...form, share:isAdminType?Number(form.share):0, currency:finalCurrency}
       const res=await fetch('/api/users',{
         method:'POST',
         headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
@@ -182,29 +188,44 @@ export default function CreateUser() {
               </div>
             </div>
 
-            {/* CURRENCY — only if currencies exist */}
-            {currencies.length > 0 && (
-              <div className="cu-row-item">
-                <label className="cu-lbl">Currency</label>
-                <div className="cu-field-wrap">
-                  <div className="cu-field">
-                    <i className="bi bi-currency-exchange"/>
-                    <select
-                      className="cu-select"
-                      value={form.currency}
-                      onChange={e=>set('currency',e.target.value)}
-                    >
-                      <option value="">— Select Currency —</option>
-                      {currencies.map(c=>(
-                        <option key={c._id} value={c.name}>
-                          {c.name}{c.symbol ? ` (${c.symbol})` : ''}
-                        </option>
-                      ))}
-                    </select>
+            {/* CURRENCY */}
+            <div className="cu-row-item">
+              <label className="cu-lbl">Currency</label>
+              <div className="cu-field-wrap">
+                {isOwner ? (
+                  /* Owner — must select from dropdown */
+                  currencies.length > 0 ? (
+                    <div className="cu-field">
+                      <i className="bi bi-currency-exchange"/>
+                      <select className="cu-select" value={form.currency}
+                        onChange={e=>set('currency',e.target.value)}>
+                        <option value="">— Select Currency —</option>
+                        {currencies.map(c=>(
+                          <option key={c._id} value={c.name}>
+                            {c.name}{c.symbol?` (${c.symbol})`:''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div className="cu-no-currency">
+                      <i className="bi bi-exclamation-triangle-fill"/>
+                      No currencies added yet.{' '}
+                      <a href="/Admin/Add/Currency" className="cu-link">Add Currency</a>
+                      {' '}before creating users.
+                    </div>
+                  )
+                ) : (
+                  /* Non-owner — inherits from creator, view only */
+                  <div className="cu-currency-inherited">
+                    <span className="cu-currency-val">
+                      {creatorCurrency || <span style={{color:'var(--txt-dim)'}}>Not set by owner</span>}
+                    </span>
+                    <span className="cu-currency-badge">Inherited · View Only</span>
                   </div>
-                </div>
+                )}
               </div>
-            )}
+            </div>
 
             {/* DOWNLINE SHARE — only for non-bettor */}            {isAdminType && (
               <div className="cu-row-item">

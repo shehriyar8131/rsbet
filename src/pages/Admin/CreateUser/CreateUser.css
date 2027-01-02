@@ -251,3 +251,12 @@
 }
 
 .cu-no-types { font-size:.8rem; color:rgba(200,175,255,.4); }
+
+/* currency inherited / no-currency */
+.cu-no-currency{display:flex;align-items:center;gap:8px;font-size:.8rem;color:rgba(255,80,80,.8);padding:8px 0;}
+.cu-no-currency i{color:rgba(255,185,0,.8);}
+.cu-link{color:var(--gold);text-decoration:none;font-weight:600;}
+.cu-link:hover{text-decoration:underline;}
+.cu-currency-inherited{display:flex;align-items:center;gap:10px;}
+.cu-currency-val{font-size:.88rem;font-weight:700;color:var(--gold);}
+.cu-currency-badge{font-size:.65rem;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(34,211,238,.1);color:#22d3ee;border:1px solid rgba(34,211,238,.25);}

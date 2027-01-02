@@ -20,6 +20,10 @@ const AdminSchema = new mongoose.Schema({
     type   : Number,
     default: 100,     // owner has 100% share by default
   },
+  currency: {
+    type   : String,
+    default: '',
+  },
   lastLogin: { type: Date },
   createdAt: { type: Date, default: Date.now },
 })

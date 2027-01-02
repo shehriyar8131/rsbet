@@ -231,7 +231,8 @@ export default function EditUser() {
               <div className="eu-row">
                 <label>Password</label>
                 <div className="eu-pass-col">
-                  {form.plainPassword && (
+                  {/* current password — ONLY owner can see */}
+                  {isOwner && form.plainPassword && (
                     <div className="eu-current-pass">
                       <span className="eu-curr-lbl">Current:</span>
                       <div className="eu-field-box eu-field-box--sm">
@@ -244,18 +245,16 @@ export default function EditUser() {
                       </div>
                     </div>
                   )}
-                  {/* new password — only owner */}
-                  {isOwner && (
-                    <div className="eu-field-box">
-                      <input className="eu-inp" type={showPass?'text':'password'}
-                        placeholder="New password (leave blank to keep)"
-                        value={form.password} onChange={e=>set('password',e.target.value)}/>
-                      <button className="eu-field-btn" type="button"
-                        onClick={()=>setShowPass(p=>!p)}>
-                        <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
-                      </button>
-                    </div>
-                  )}
+                  {/* new password — both owner and non-owner can change their own */}
+                  <div className="eu-field-box">
+                    <input className="eu-inp" type={showPass?'text':'password'}
+                      placeholder="New password (leave blank to keep)"
+                      value={form.password} onChange={e=>set('password',e.target.value)}/>
+                    <button className="eu-field-btn" type="button"
+                      onClick={()=>setShowPass(p=>!p)}>
+                      <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
+                    </button>
+                  </div>
                 </div>
               </div>
 
