@@ -19,7 +19,6 @@ const protect = async (req, res, next) => {
     /* ── try Admin model first ── */
     const admin = await Admin.findById(decoded.id)
     if (admin) {
-      /* patch missing type — old seeded admins may not have it */
       if (!admin.type) {
         admin.type = 'owner'
         await admin.save({ validateBeforeSave: false })
@@ -32,18 +31,14 @@ const protect = async (req, res, next) => {
     const user = await User.findById(decoded.id)
     if (user && user.type !== 'bettor') {
       req.admin = {
-        _id          : user._id,
-        username     : user.username,
-        role         : user.type,
-        type         : user.type,
-        share        : user.share,
-        createdAt    : user.createdAt,
-        lastLogin    : user.lastLogin,
-        isUserModel  : true,   // flag: this is a User, not an Admin
-      }
-      return next()
-    }
-        lastLogin: user.lastLogin,
+        _id         : user._id,
+        username    : user.username,
+        role        : user.type,
+        type        : user.type,
+        share       : user.share,
+        createdAt   : user.createdAt,
+        lastLogin   : user.lastLogin,
+        isUserModel : true,
       }
       return next()
     }
