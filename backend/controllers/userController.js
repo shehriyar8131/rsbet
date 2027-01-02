@@ -119,6 +119,11 @@ const toggleStatus = async (req, res) => {
 /* ── PUT /api/users/:id ── */
 const updateUser = async (req, res) => {
   try {
+    /* only owner can update */
+    if (req.admin?.type !== 'owner' && req.admin?.role !== 'owner') {
+      return res.status(403).json({ success:false, message:'Only Owner can edit users' })
+    }
+
     const user = await User.findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
 
@@ -154,7 +159,11 @@ const updateUser = async (req, res) => {
 /* ── DELETE /api/users/:id — deletes user + entire downline ── */
 const deleteUser = async (req, res) => {
   try {
-    /* verify ownership first */
+    /* only owner can delete */
+    if (req.admin?.type !== 'owner' && req.admin?.role !== 'owner') {
+      return res.status(403).json({ success:false, message:'Only Owner can delete users' })
+    }
+
     const user = await User.findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
 

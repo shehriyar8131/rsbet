@@ -64,7 +64,16 @@ export default function EditUser() {
   useEffect(()=>{
     if(!token){ navigate('/User/Login'); return }
     fetch('/api/auth/me',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
-      .then(r=>r.json()).then(d=>{ if(d.success) setAdmin(d.admin) }).catch(()=>{})
+      .then(r=>r.json()).then(d=>{
+        if(d.success){
+          setAdmin(d.admin)
+          /* non-owner cannot edit */
+          if(d.admin?.type !== 'owner' && d.admin?.role !== 'owner'){
+            toast.error('Only Owner can edit users')
+            navigate('/Admin/Users')
+          }
+        }
+      }).catch(()=>{})
     fetch('/api/currencies',{headers:{Authorization:`Bearer ${token}`},credentials:'include'})
       .then(r=>r.json()).then(d=>{ if(d.success) setCurrencies((d.currencies||[]).filter(c=>c.isActive)) })
       .catch(()=>{})

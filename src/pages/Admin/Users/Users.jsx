@@ -284,6 +284,8 @@ export default function Users() {
     } catch (err) { toast.error(err.message || 'Status update failed') }
   }
 
+  const isOwner = admin?.type === 'owner' || admin?.role === 'owner'
+
   const toggleExpand = (id) => {
     // if all expanded, clicking one closes only that one by switching to individual mode
     if (expandedRow === '__all__') {
@@ -503,21 +505,27 @@ export default function Users() {
                         <td className="up-th-desk-opts">
                           <div className="up-opts">
                             <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
-                            <button
-                              className="up-opt up-opt--e" title="Edit"
-                              onClick={e=>{ e.stopPropagation(); navigate(`/Admin/Users/Edit/${u._id}`) }}
-                            ><i className="bi bi-pencil-fill"/></button>
+                            {isOwner && (
+                              <button
+                                className="up-opt up-opt--e" title="Edit"
+                                onClick={e=>{ e.stopPropagation(); navigate(`/Admin/Users/Edit/${u._id}`) }}
+                              ><i className="bi bi-pencil-fill"/></button>
+                            )}
                             <button className="up-opt up-opt--l" title="Ledger">L</button>
                             <button
                               className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
                               title={u.isActive?'Active':'InActive'}
                               onClick={e=>{ e.stopPropagation(); handleToggleStatus(u) }}
                             >{u.isActive?'A':'D'}</button>
-                            <button className="up-opt up-opt--s" title="Statement">S</button>
-                            <button
-                              className="up-opt up-opt--del" title="Delete"
-                              onClick={e=>{ e.stopPropagation(); setDeleteUser(u) }}
-                            ><i className="bi bi-trash3-fill"/></button>
+                            {isOwner && (
+                              <button className="up-opt up-opt--s" title="Settlement">S</button>
+                            )}
+                            {isOwner && (
+                              <button
+                                className="up-opt up-opt--del" title="Delete"
+                                onClick={e=>{ e.stopPropagation(); setDeleteUser(u) }}
+                              ><i className="bi bi-trash3-fill"/></button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -538,20 +546,26 @@ export default function Users() {
                                   <span>Options</span>
                                   <div className="up-opts">
                                     <button className="up-opt up-opt--c" title="Cash / Credit">C</button>
-                                    <button
-                                      className="up-opt up-opt--e" title="Edit"
-                                      onClick={()=>navigate(`/Admin/Users/Edit/${u._id}`)}
-                                    ><i className="bi bi-pencil-fill"/></button>
+                                    {isOwner && (
+                                      <button
+                                        className="up-opt up-opt--e" title="Edit"
+                                        onClick={()=>navigate(`/Admin/Users/Edit/${u._id}`)}
+                                      ><i className="bi bi-pencil-fill"/></button>
+                                    )}
                                     <button className="up-opt up-opt--l" title="Ledger">L</button>
                                     <button
                                       className={`up-opt ${u.isActive?'up-opt--a':'up-opt--d'}`}
                                       onClick={()=>handleToggleStatus(u)}
                                     >{u.isActive?'A':'D'}</button>
-                                    <button className="up-opt up-opt--s" title="Statement">S</button>
-                                    <button
-                                      className="up-opt up-opt--del" title="Delete"
-                                      onClick={()=>setDeleteUser(u)}
-                                    ><i className="bi bi-trash3-fill"/></button>
+                                    {isOwner && (
+                                      <button className="up-opt up-opt--s" title="Settlement">S</button>
+                                    )}
+                                    {isOwner && (
+                                      <button
+                                        className="up-opt up-opt--del" title="Delete"
+                                        onClick={()=>setDeleteUser(u)}
+                                      ><i className="bi bi-trash3-fill"/></button>
+                                    )}
                                   </div>
                                 </li>
                               </ul>
