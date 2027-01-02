@@ -62,8 +62,9 @@ const UserSchema = new mongoose.Schema({
   phone:          { type: String,  default: '' },
   reference:      { type: String,  default: '' },
   note:           { type: String,  default: '' },
-  createdBy:      { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  createdBy:      { type: mongoose.Schema.Types.ObjectId, ref: 'User',  default: null },
   createdByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
+  createdByUser:  { type: mongoose.Schema.Types.ObjectId, ref: 'User',  default: null },
   lastLogin:      { type: Date },
   createdAt:      { type: Date, default: Date.now },
 })

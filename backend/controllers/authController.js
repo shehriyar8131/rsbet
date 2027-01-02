@@ -151,17 +151,42 @@ const logout = (req, res) => {
 
 /* ── GET /api/auth/me ── */
 const getMe = async (req, res) => {
-  res.status(200).json({
-    success: true,
-    admin: {
-      id       : req.admin._id,
-      username : req.admin.username,
-      role     : req.admin.role,
-      type     : req.admin.type || 'owner',
-      lastLogin: req.admin.lastLogin,
-      createdAt: req.admin.createdAt,
-    },
-  })
+  try {
+    const a = req.admin
+
+    /* always re-fetch from DB to get fresh dates */
+    let username  = a.username
+    let role      = a.role  || a.type || 'owner'
+    let type      = a.type  || a.role || 'owner'
+    let lastLogin = a.lastLogin  || null
+    let createdAt = a.createdAt  || null
+
+    /* if dates missing — this is a non-bettor User acting as admin */
+    if (!createdAt) {
+      const userDoc = await User.findById(a._id).select('createdAt lastLogin type username')
+      if (userDoc) {
+        createdAt = userDoc.createdAt
+        lastLogin = userDoc.lastLogin
+        type      = userDoc.type
+        role      = userDoc.type
+        username  = userDoc.username
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      admin: {
+        id       : a._id,
+        username,
+        role,
+        type,
+        lastLogin,
+        createdAt,
+      },
+    })
+  } catch (err) {
+    res.status(500).json({ success:false, message: err.message })
+  }
 }
 
 /* ── PUT /api/auth/change-password ── */

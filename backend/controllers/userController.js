@@ -1,13 +1,30 @@
-const User             = require('../models/User')
+const User                 = require('../models/User')
 const { ALLOWED_CHILDREN } = require('../models/User')
 
-/* helper — match both old (createdBy) and new (createdByAdmin) field */
+/* ── helper: match both old + new creator fields ── */
 const ownerQuery = (adminId) => ({
   $or: [
     { createdByAdmin: adminId },
     { createdBy:      adminId },
   ],
 })
+
+/* ── recursive: delete user + entire downline ── */
+const deleteDownline = async (userId) => {
+  /* find all direct children of this user */
+  const children = await User.find({
+    $or: [
+      { createdByUser:  userId },
+      { createdBy:      userId },
+    ],
+  }).select('_id')
+
+  for (const child of children) {
+    await deleteDownline(child._id)   // recurse first
+  }
+
+  await User.findByIdAndDelete(userId)
+}
 
 /* ── POST /api/users ── */
 const createUser = async (req, res) => {
@@ -43,7 +60,7 @@ const createUser = async (req, res) => {
       phone, reference, note,
       cash           : cash   || 0,
       credit         : credit || 0,
-      share          : share  || 0,
+      share          : share  !== undefined ? Number(share) : 0,
       createdByAdmin : req.admin._id,
     })
 
@@ -112,12 +129,17 @@ const updateUser = async (req, res) => {
   }
 }
 
-/* ── DELETE /api/users/:id ── */
+/* ── DELETE /api/users/:id — deletes user + entire downline ── */
 const deleteUser = async (req, res) => {
   try {
-    const user = await User.findOneAndDelete({ _id: req.params.id, ...ownerQuery(req.admin._id) })
+    /* verify ownership first */
+    const user = await User.findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
-    res.status(200).json({ success:true, message:'User deleted' })
+
+    /* recursive delete */
+    await deleteDownline(user._id)
+
+    res.status(200).json({ success:true, message:'User and entire downline deleted' })
   } catch (err) {
     res.status(500).json({ success:false, message:err.message })
   }

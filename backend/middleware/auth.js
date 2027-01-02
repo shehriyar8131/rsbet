@@ -17,7 +17,7 @@ const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
     /* try Admin model first */
-    let admin = await Admin.findById(decoded.id)
+    let admin = await Admin.findById(decoded.id).select('+createdAt +lastLogin')
 
     /* if not found in Admin, try non-bettor User model */
     if (!admin) {
