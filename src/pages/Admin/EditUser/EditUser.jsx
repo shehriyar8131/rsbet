@@ -41,7 +41,7 @@ export default function EditUser() {
     username:'', type:'', credit:0, share:0, currency:'',
     isActive:false, bettingAllowed:false, autoDeposit:false,
     unlimitedBalance:false, uplinkLimit:-1,
-    phone:'', reference:'', note:'', password:'',
+    phone:'', reference:'', note:'', password:'', plainPassword:'',
     maxBets:{ ...Object.fromEntries(Object.keys(MAX_BET_LIMITS).map(k=>[k, MAX_BET_LIMITS[k]])) },
   })
 
@@ -82,6 +82,7 @@ export default function EditUser() {
         phone           : d.user.phone          || '',
         reference       : d.user.reference      || '',
         note            : d.user.note           || '',
+        plainPassword   : d.user.plainPassword  || '',
         password        : '',
       }))
     }catch(err){
@@ -118,11 +119,16 @@ export default function EditUser() {
     <AdminLayout admin={admin}>
       <div className="eu-page">
 
-        {/* top tabs */}
+        {/* top tabs + action buttons */}
         <div className="eu-tabs">
           {['Edit User','Ledger','Bets','Profit Loss','Current Position'].map((t,i)=>(
             <button key={t} className={`eu-tab ${i===0?'eu-tab--on':''}`}>{t}</button>
           ))}
+          <div className="eu-tabs-actions">
+            <button className="eu-act-btn eu-act-btn--c" title="Cash / Credit">C</button>
+            <button className="eu-act-btn eu-act-btn--l" title="Ledger">L</button>
+            <button className="eu-act-btn eu-act-btn--s" title="Statement">S</button>
+          </div>
           <span className="eu-tabs-username">{cap(user?.username)}</span>
         </div>
 
@@ -191,25 +197,50 @@ export default function EditUser() {
                 )}
               </div>
 
-              {/* Password — input + eye on RIGHT inside box */}
+              {/* Password — current shown + new password field */}
               <div className="eu-row">
                 <label>Password</label>
-                <div className="eu-field-box">
-                  <input
-                    className="eu-inp eu-inp--pass"
-                    type={showPass?'text':'password'}
-                    placeholder="Leave blank to keep"
-                    value={form.password}
-                    onChange={e=>set('password',e.target.value)}
-                  />
-                  <button
-                    className="eu-field-btn"
-                    type="button"
-                    onClick={()=>setShowPass(p=>!p)}
-                    title={showPass?'Hide password':'Show password'}
-                  >
-                    <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
-                  </button>
+                <div className="eu-pass-col">
+                  {/* current password */}
+                  {form.plainPassword && (
+                    <div className="eu-current-pass">
+                      <span className="eu-curr-lbl">Current:</span>
+                      <div className="eu-field-box eu-field-box--sm">
+                        <input
+                          className="eu-inp"
+                          type={showPass ? 'text' : 'password'}
+                          value={form.plainPassword}
+                          readOnly
+                        />
+                        <button
+                          className="eu-field-btn"
+                          type="button"
+                          onClick={()=>setShowPass(p=>!p)}
+                          title={showPass?'Hide':'Show'}
+                        >
+                          <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {/* new password */}
+                  <div className="eu-field-box">
+                    <input
+                      className="eu-inp eu-inp--pass"
+                      type={showPass?'text':'password'}
+                      placeholder="New password (leave blank to keep)"
+                      value={form.password}
+                      onChange={e=>set('password',e.target.value)}
+                    />
+                    <button
+                      className="eu-field-btn"
+                      type="button"
+                      onClick={()=>setShowPass(p=>!p)}
+                      title={showPass?'Hide password':'Show password'}
+                    >
+                      <i className={`bi ${showPass?'bi-eye-slash-fill':'bi-eye-fill'}`}/>
+                    </button>
+                  </div>
                 </div>
               </div>
 

@@ -190,13 +190,13 @@ export default function CreateUser() {
                   <div className="cu-field">
                     <i className="bi bi-currency-exchange"/>
                     <select
+                      className="cu-select"
                       value={form.currency}
                       onChange={e=>set('currency',e.target.value)}
-                      style={{flex:1,background:'transparent',border:'none',outline:'none',color:form.currency?'#fff':'rgba(200,175,255,.35)',fontFamily:'inherit',fontSize:'.85rem',cursor:'pointer'}}
                     >
                       <option value="">— Select Currency —</option>
                       {currencies.map(c=>(
-                        <option key={c._id} value={c.name} style={{background:'#0e0025',color:'#fff'}}>
+                        <option key={c._id} value={c.name}>
                           {c.name}{c.symbol ? ` (${c.symbol})` : ''}
                         </option>
                       ))}

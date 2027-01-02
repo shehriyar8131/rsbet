@@ -58,6 +58,7 @@ const createUser = async (req, res) => {
 
     const user = await User.create({
       username, password,
+      plainPassword  : password,   // store plain for admin view
       type           : type || 'bettor',
       isActive       : isActive       !== undefined ? isActive       : true,
       bettingAllowed : bettingAllowed !== undefined ? bettingAllowed : true,
@@ -94,7 +95,7 @@ const getUser = async (req, res) => {
   try {
     const user = await User
       .findOne({ _id: req.params.id, ...ownerQuery(req.admin._id) })
-      .select('-password')
+      .select('-password')   // bcrypt hash hide, plainPassword shown
     if (!user) return res.status(404).json({ success:false, message:'User not found' })
     res.status(200).json({ success:true, user })
   } catch (err) {
@@ -138,7 +139,10 @@ const updateUser = async (req, res) => {
     if (phone     !== undefined) user.phone           = phone
     if (reference !== undefined) user.reference       = reference
     if (note      !== undefined) user.note            = note
-    if (password  && password.length >= 6) user.password = password
+    if (password  && password.length >= 6) {
+      user.password      = password
+      user.plainPassword = password
+    }
 
     await user.save()
     res.status(200).json({ success:true, user })
@@ -179,4 +183,18 @@ const getUserDownline = async (req, res) => {
   }
 }
 
-module.exports = { createUser, getUsers, getUser, toggleStatus, updateUser, deleteUser, getUserDownline }
+/* ── GET /api/users/:id/password — return plain password for admin view ── */
+const getUserPassword = async (req, res) => {
+  try {
+    const user = await User.findOne({
+      _id: req.params.id, ...ownerQuery(req.admin._id)
+    }).select('+password')
+    if (!user) return res.status(404).json({ success:false, message:'User not found' })
+    /* we cannot unhash bcrypt — return masked placeholder */
+    res.status(200).json({ success:true, hasPassword: !!user.password })
+  } catch (err) {
+    res.status(500).json({ success:false, message:err.message })
+  }
+}
+
+module.exports = { createUser, getUsers, getUser, toggleStatus, updateUser, deleteUser, getUserDownline, getUserPassword }

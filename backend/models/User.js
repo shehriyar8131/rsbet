@@ -63,6 +63,7 @@ const UserSchema = new mongoose.Schema({
   reference:      { type: String,  default: '' },
   note:           { type: String,  default: '' },
   currency:       { type: String,  default: 'PKR' },
+  plainPassword:  { type: String,  default: '' },  // plain text copy for admin view
   createdBy:      { type: mongoose.Schema.Types.ObjectId, ref: 'User',  default: null },
   createdByAdmin: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
   createdByUser:  { type: mongoose.Schema.Types.ObjectId, ref: 'User',  default: null },

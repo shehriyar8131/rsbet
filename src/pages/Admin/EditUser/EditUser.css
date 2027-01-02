@@ -30,6 +30,19 @@
   color:#0a0018 !important;
   box-shadow:0 3px 12px rgba(255,185,0,.3);
 }
+/* action buttons C / L / S */
+.eu-tabs-actions{display:flex;align-items:center;gap:5px;margin-left:4px;}
+.eu-act-btn{
+  width:30px;height:30px;border:none;border-radius:7px;
+  font-family:inherit;font-size:.76rem;font-weight:800;
+  cursor:pointer;transition:opacity .15s,transform .13s;
+  display:flex;align-items:center;justify-content:center;
+}
+.eu-act-btn:hover{opacity:.82;transform:scale(1.1);}
+.eu-act-btn--c{background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;}
+.eu-act-btn--l{background:linear-gradient(135deg,var(--blue,#60a5fa),#3b82f6);color:#fff;}
+.eu-act-btn--s{background:linear-gradient(135deg,var(--cyan,#22d3ee),#06b6d4);color:#0a0018;}
+
 .eu-tabs-username{
   margin-left:auto;
   font-size:.88rem;font-weight:700;color:var(--txt-bright);
@@ -171,6 +184,12 @@
   transition:border-color .2s;
 }
 .eu-textarea:focus{border-color:rgba(255,212,0,.55);}
+
+/* password column — current + new */
+.eu-pass-col{display:flex;flex-direction:column;gap:8px;width:100%;}
+.eu-current-pass{display:flex;align-items:center;gap:8px;}
+.eu-curr-lbl{font-size:.72rem;color:var(--txt-dim);white-space:nowrap;min-width:55px;}
+.eu-field-box--sm{max-width:240px;}
 
 /* checkbox */
 .eu-check{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}

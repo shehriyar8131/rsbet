@@ -5,6 +5,17 @@
 
 .cu-page{display:flex;flex-direction:column;gap:16px;max-width:760px;}
 
+/* currency select inside .cu-field */
+.cu-select{
+  flex:1;min-width:0;height:100%;
+  background:transparent;border:none;outline:none;
+  color:#fff;font-family:'Poppins',sans-serif;
+  font-size:.84rem;cursor:pointer;
+  caret-color:var(--gold);
+}
+.cu-select option{background:#0e0025;color:#fff;}
+.cu-select:invalid,.cu-select option[value=""]{color:rgba(200,175,255,.38);}
+
 /* sub-header */
 .cu-subhd{display:flex;flex-direction:column;gap:6px;}
 .cu-breadcrumb{display:flex;align-items:center;gap:7px;font-size:.74rem;color:rgba(200,175,255,.4);}
